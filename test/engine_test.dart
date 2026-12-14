@@ -84,7 +84,7 @@ void main() {
       var b = Board.start('9227');
       b = b.link(0, BinOp.div).link(0, BinOp.add).placeEquals(0);
       expect(linearText(b), '9 ÷ 2 + 2 = 7');
-      expect(latexOf(b), r'\frac{9}{2}+2 = 7');
+      expect(latexOf(b), r'9 / 2+2 = 7');
       final v = b.verdict(Level.intermediate);
       expect(v.result.error?.kind, EvalErrorKind.nonIntegerDivision);
       expect(v.result.error?.result?.display(), '4,5');
@@ -99,7 +99,7 @@ void main() {
       b = b.applyUnary(b.blocks[2].id, UnOp.ceil);
       b = b.link(1, BinOp.div);
       expect(linearText(b), '3 = 6 ÷ ⌈9 ÷ 5⌉');
-      expect(latexOf(b), r'3 = \frac{6}{\left\lceil \frac{9}{5} \right\rceil}');
+      expect(latexOf(b), r'3 = 6 / \left\lceil 9 / 5 \right\rceil');
       expect(b.verdict(Level.easy).isTrue, isTrue);
     });
 

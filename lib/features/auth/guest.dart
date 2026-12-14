@@ -30,6 +30,23 @@ Future<void> resetLocalSession(WidgetRef ref) async {
   await ref.read(sharedPreferencesProvider).remove(PrefKeys.lastLocation);
 }
 
+Future<void> signOutFlow(BuildContext context, WidgetRef ref) async {
+  if (isGuest(ref.read(firebaseAuthProvider).currentUser)) {
+    final l = context.l10n;
+    final ok = await showChoiceDialog(
+      context,
+      title: l.guestSignOutTitle,
+      body: l.guestSignOutBody,
+      primary: l.guestCreateAccount,
+      secondary: l.guestSignOutConfirm,
+    );
+    if (ok == null || !context.mounted) return;
+    if (ok) return showLinkAccountDialog(context);
+  }
+  await resetLocalSession(ref);
+  await ref.read(firebaseAuthProvider).signOut();
+}
+
 enum GuestReminder { firstGame, firstAchievement, solved5, solved15 }
 
 const _remindersKey = 'guest.reminders.v1';
@@ -213,7 +230,7 @@ class _LinkAccountDialogState extends ConsumerState<_LinkAccountDialog> {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 420),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 12, 12, 24),
+          padding: const EdgeInsetsDirectional.fromSTEB(24, 12, 12, 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -234,7 +251,7 @@ class _LinkAccountDialogState extends ConsumerState<_LinkAccountDialog> {
                 ],
               ),
               Padding(
-                padding: const EdgeInsets.only(right: 12),
+                padding: const EdgeInsetsDirectional.only(end: 12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [

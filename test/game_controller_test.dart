@@ -3,34 +3,29 @@ import 'package:emplake/features/game/application/game_controller.dart';
 import 'package:emplake/features/game/domain/expr.dart';
 import 'package:emplake/features/game/domain/format.dart';
 import 'package:emplake/features/game/domain/level.dart';
+import 'package:emplake/features/game/domain/strip.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'support/strip_input.dart';
 
 Future<ProviderContainer> makeContainer() async {
   final prefs = await SharedPreferences.getInstance();
   return ProviderContainer(overrides: [sharedPreferencesProvider.overrideWithValue(prefs)]);
 }
 
-void play9227(GameController c) {
-  c.selectGap(1);
-  c.applyBinary(BinOp.add);
-  c.applyUnary(UnOp.sqrt);
-  c.selectGap(0);
-  c.applyBinary(BinOp.sub);
-  c.selectGap(0);
-  c.placeEquals();
-}
+void play9227(ProviderContainer container) => typeStrip(container, '9 − √ ( 2 + 2 ) = 7');
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  test('a full game: link, wrap, equals, check', () async {
+  test('a full game typed into the strip, then checked', () async {
     final container = await makeContainer();
     addTearDown(container.dispose);
     final c = container.read(gameControllerProvider.notifier);
     c.start(mode: GameMode.random, level: Level.intermediate, number: '9227');
-    play9227(c);
+    play9227(container);
 
     final s = container.read(gameControllerProvider)!;
     expect(linearText(s.board), '9 − √(2 + 2) = 7');
@@ -48,16 +43,14 @@ void main() {
     addTearDown(container.dispose);
     final c = container.read(gameControllerProvider.notifier);
     c.start(mode: GameMode.random, level: Level.hard, number: '8796');
-    c.selectGap(0);
-    c.applyBinary(BinOp.add);
-    c.applyBinary(BinOp.mul);
+    typeStrip(container, '8 + 7');
+    c.tapSign(1);
+    c.pick(const Tok.binary(BinOp.mul));
     expect(linearText(container.read(gameControllerProvider)!.board), '8 × 7   9   6');
     c.undo();
     expect(linearText(container.read(gameControllerProvider)!.board), '8 + 7   9   6');
-    c.selectGap(0);
-    c.placeEquals();
-    c.selectGap(1);
-    c.applyBinary(BinOp.sub);
+    c.clearSelection();
+    typeStrip(container, '8 7 = 9 − 6');
     expect(c.check(), CheckResult.wrong);
     expect(container.read(gameControllerProvider)!.wrongAttempt, isTrue);
     c.undo();
@@ -69,12 +62,7 @@ void main() {
     addTearDown(container.dispose);
     final c = container.read(gameControllerProvider.notifier);
     c.start(mode: GameMode.random, level: Level.hard, number: '8796');
-    c.selectGap(0);
-    c.applyBinary(BinOp.add);
-    c.selectGap(0);
-    c.placeEquals();
-    c.selectGap(1);
-    c.applyBinary(BinOp.sub);
+    typeStrip(container, '8 + 7 = 9 − 6');
     expect(c.check(), CheckResult.wrong);
     c.useHint('=(+(8,7),*(9,6))');
     final s = container.read(gameControllerProvider)!;
@@ -99,8 +87,7 @@ void main() {
     final first = await makeContainer();
     final c = first.read(gameControllerProvider.notifier);
     c.start(mode: GameMode.specific, level: Level.intermediate, number: '9227');
-    c.selectGap(1);
-    c.applyBinary(BinOp.add);
+    typeStrip(first, '9 2 + 2');
     first.dispose();
 
     final second = await makeContainer();

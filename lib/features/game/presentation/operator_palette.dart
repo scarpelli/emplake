@@ -5,7 +5,8 @@ import '../../../core/theme/blueprint.dart';
 import '../../../core/widgets/bp_widgets.dart';
 import '../application/game_controller.dart';
 import '../domain/expr.dart';
-import 'tree_view.dart';
+import '../domain/strip.dart';
+import 'strip_view.dart';
 
 class PaletteKeys {
   final _keys = <Object, GlobalKey>{};
@@ -16,165 +17,144 @@ class PaletteKeys {
     if (box == null || !box.attached) return null;
     return box.localToGlobal(box.size.center(Offset.zero));
   }
+
+  static Object keyOf(Tok t) => t.bracket == Bracket.abs ? const Tok.open(Bracket.abs) : t;
 }
 
+String paletteLabel(Tok t) => switch (t.kind) {
+  TokKind.binary => t.bin!.label,
+  TokKind.prefix => t.un!.label,
+  _ => t.symbol(),
+};
+
 class OperatorPalette extends StatelessWidget {
-  const OperatorPalette({
-    super.key,
-    required this.state,
-    required this.keys,
-    required this.onBinary,
-    required this.onEquals,
-    required this.onUnary,
-    required this.onParens,
-    required this.onRemove,
-  });
+  const OperatorPalette({super.key, required this.state, required this.keys, required this.onPick, this.wide = false});
 
   final GameState state;
   final PaletteKeys keys;
-  final ValueChanged<BinOp> onBinary;
-  final VoidCallback onEquals;
-  final ValueChanged<UnOp> onUnary;
-  final VoidCallback onParens;
-  final VoidCallback onRemove;
+  final ValueChanged<Tok> onPick;
+  final bool wide;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final board = state.board;
     final sel = state.selection;
     final playing = state.phase == GamePhase.playing && !state.paused;
-    final node = sel is NodeSelection ? board.find(sel.nodeId) : null;
-    final gap = sel is GapSelection ? sel.gap : null;
-
-    final canLinkGap = playing && gap != null && board.canLink(gap);
-    final canEquals = playing && gap != null && board.canPlaceEquals(gap);
-    final binaryNode = playing && node is Binary ? node : null;
-    final nodeSelected = playing && node != null;
-    final carried = sel is CarrySelection ? sel : null;
-    final carriedOver = carried != null && carried.drag.goesOnNode ? carried : null;
-
-    final betweenHint = switch (sel) {
-      GapSelection() => l.paletteGapSelected,
-      CarrySelection(:final drag) when drag.goesOnNode => l.paletteTapGap,
-      CarrySelection(:final op) => l.paletteCarrying(op?.label ?? '='),
-      EqualsSelection() => l.paletteNodeSelected('='),
-      NodeSelection() when node != null => l.paletteNodeSelected(TreeLayout.of(board).nodes[node.id]?.label ?? ''),
-      _ => l.paletteTapGap,
-    };
+    final level = state.level;
     final rules = state.rules;
-    final binaryOps = [
+    final carried = sel is CarrySelection ? sel.tok : null;
+
+    final hint = switch (sel) {
+      CarrySelection() => l.paletteCarryHint,
+      SlotSelection() => l.paletteSlotHint,
+      SignSelection() => l.paletteSignHint,
+      null => null,
+    };
+
+    final ops = [
       for (final op in BinOp.values)
-        if (state.level.binary.contains(op)) op,
+        if (level.binary.contains(op)) Tok.binary(op),
+      const Tok.equals(),
     ];
-    final unaryOps = [
-      for (final op in UnOp.values)
-        if (state.level.unary.contains(op)) op,
+    final functions = [
+      for (final op in [UnOp.neg, UnOp.sqrt, UnOp.cbrt, UnOp.fact])
+        if (level.unary.contains(op)) Tok.unary(op),
+    ];
+    final brackets = [
+      const Tok.open(Bracket.paren),
+      const Tok.close(Bracket.paren),
+      if (level.unary.contains(UnOp.abs)) const Tok.open(Bracket.abs),
+      if (level.unary.contains(UnOp.floor)) ...[const Tok.open(Bracket.floor), const Tok.close(Bracket.floor)],
+      if (level.unary.contains(UnOp.ceil)) ...[const Tok.open(Bracket.ceil), const Tok.close(Bracket.ceil)],
+    ];
+
+    bool allowed(Tok t) {
+      final op = t.op;
+      if (op is BinOp) return rules.binary.contains(op);
+      if (op is UnOp) return rules.unary.contains(op);
+      return true;
+    }
+
+    String tooltip(Tok t) {
+      final sep = context.decimalSeparator;
+      final op = t.op;
+      if (!allowed(t)) return l.ruleShortForbid(paletteLabel(t));
+      return switch (t.kind) {
+        TokKind.equals => '=',
+        TokKind.binary => '${t.bin!.name(l)} · ${t.bin!.example(sep)}',
+        TokKind.prefix || TokKind.postfix => '${t.un!.name(l)} · ${t.un!.example(sep)}',
+        TokKind.open when t.bracket == Bracket.paren => l.tipOpenParen,
+        TokKind.close when t.bracket == Bracket.paren => l.tipCloseParen,
+        TokKind.open when t.bracket == Bracket.abs && op is UnOp => '${op.name(l)} · ${op.example(sep)}',
+        TokKind.open when op is UnOp => l.tipOpen(op.name(l)),
+        TokKind.close when op is UnOp => l.tipClose(op.name(l)),
+        _ => l.toggleParens,
+      };
+    }
+
+    Widget button(Tok t, {bool small = false}) {
+      final ok = playing && allowed(t);
+      final btn = _OpButton(
+        key: keys.of(PaletteKeys.keyOf(t)),
+        label: paletteLabel(t),
+        tooltip: tooltip(t),
+        enabled: ok,
+        struck: !allowed(t),
+        active: carried != null && PaletteKeys.keyOf(carried) == PaletteKeys.keyOf(t),
+        accent: t.kind == TokKind.equals,
+        small: small,
+        onTap: () => onPick(t),
+      );
+      if (!ok) return btn;
+      return SignDraggable(data: PaletteDrag(t), feedback: _DragBubble(paletteLabel(t)), child: btn);
+    }
+
+    final groups = <(String, List<Tok>, int)>[
+      (l.paletteOps, ops, ops.length),
+      if (functions.isNotEmpty) (l.paletteFunctions, functions, wide ? functions.length : 4),
+      (l.paletteBrackets, brackets, brackets.length),
+    ];
+
+    final sections = [
+      for (final (title, toks, cols) in groups)
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Eyebrow(title, opacity: 0.6),
+            const SizedBox(height: 6),
+            _Grid(
+              columns: cols,
+              small: toks == brackets,
+              children: [for (final t in toks) button(t, small: toks == brackets)],
+            ),
+          ],
+        ),
     ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Eyebrow(
-          '${l.paletteBetween} · $betweenHint',
-          opacity: canLinkGap || canEquals || binaryNode != null || (carried != null && carriedOver == null) ? 0.75 : 0.5,
-        ),
-        const SizedBox(height: 8),
-        _Grid(
-          columns: binaryOps.length + 1,
-          children: [
-            for (final op in binaryOps)
-              _dragWhenPlaying(
-                playing && rules.binary.contains(op),
-                PaletteBinaryDrag(op),
-                op.label,
-                _OpButton(
-                  key: keys.of(op),
-                  label: op.label,
-                  tooltip: rules.binary.contains(op)
-                      ? '${op.name(l)} · ${op.example(context.decimalSeparator)}'
-                      : l.ruleShortForbid(op.label),
-                  enabled: playing && rules.binary.contains(op),
-                  struck: !rules.binary.contains(op),
-                  active: binaryNode?.op == op || carried?.op == op,
-                  onTap: () => onBinary(op),
+        AnimatedSwitcher(
+          duration: const Duration(milliseconds: 180),
+          child: hint == null
+              ? const SizedBox(height: 0, key: ValueKey('none'))
+              : Padding(
+                  key: ValueKey(hint),
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(
+                    hint,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.labelMedium
+                        ?.copyWith(color: context.bp.accent, fontWeight: FontWeight.w600),
+                  ),
                 ),
-              ),
-            _dragWhenPlaying(
-              playing,
-              const PaletteEqualsDrag(),
-              '=',
-              _OpButton(
-                key: keys.of('='),
-                label: '=',
-                tooltip: '=',
-                enabled: playing,
-                active: carried?.isEquals ?? false,
-                onTap: onEquals,
-              ),
-            ),
-          ],
         ),
-        const SizedBox(height: 14),
-        Eyebrow(
-          '${l.paletteOver} · ${carriedOver == null ? l.paletteTapNode : l.paletteCarryingOver(carriedOver.isParens ? '( )' : carriedOver.unary!.label)}',
-          opacity: nodeSelected || carriedOver != null ? 0.75 : 0.45,
-        ),
-        const SizedBox(height: 8),
-        _Grid(
-          columns: 5,
-          dashed: true,
-          children: [
-            for (final op in unaryOps)
-              _dragWhenPlaying(
-                playing && rules.unary.contains(op),
-                PaletteUnaryDrag(op),
-                op.label,
-                _OpButton(
-                  key: keys.of(op),
-                  label: op.label,
-                  tooltip: rules.unary.contains(op)
-                      ? '${op.name(l)} · ${op.example(context.decimalSeparator)}'
-                      : l.ruleShortForbid(op.label),
-                  enabled: playing && rules.unary.contains(op),
-                  struck: !rules.unary.contains(op),
-                  active: carriedOver?.unary == op,
-                  dashed: true,
-                  onTap: () => onUnary(op),
-                ),
-              ),
-            _dragWhenPlaying(
-              playing,
-              const PaletteParensDrag(),
-              '( )',
-              _OpButton(
-                label: '( )',
-                tooltip: l.toggleParens,
-                enabled: playing,
-                active: (node?.parens ?? false) || (carriedOver?.isParens ?? false),
-                dashed: true,
-                onTap: onParens,
-              ),
-            ),
-            _OpButton(
-              icon: Icons.backspace,
-              tone: context.bp.danger,
-              tooltip: l.removeOperator,
-              enabled: playing && (node is Unary || node is Binary || (sel is EqualsSelection && board.eqGap != null)),
-              active: false,
-              dashed: true,
-              onTap: onRemove,
-            ),
-          ],
-        ),
+        for (var i = 0; i < sections.length; i++) ...[if (i > 0) const SizedBox(height: 12), sections[i]],
       ],
     );
   }
-}
-
-Widget _dragWhenPlaying(bool playing, SignDrag drag, String label, Widget button) {
-  if (!playing) return button;
-  return SignDraggable(data: drag, feedback: _DragBubble(label), child: button);
 }
 
 class _DragBubble extends StatelessWidget {
@@ -202,21 +182,24 @@ class _DragBubble extends StatelessWidget {
 }
 
 class _Grid extends StatelessWidget {
-  const _Grid({required this.columns, required this.children, this.dashed = false});
+  const _Grid({required this.columns, required this.children, this.small = false});
   final int columns;
   final List<Widget> children;
-  final bool dashed;
+  final bool small;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, c) {
       const gap = 6.0;
-      final cols = columns.clamp(1, 7);
+      final cols = columns.clamp(1, 8);
       final w = (c.maxWidth - gap * (cols - 1)) / cols;
-      return Wrap(
-        spacing: gap,
-        runSpacing: gap,
-        children: [for (final child in children) SizedBox(width: w, height: dashed ? 40 : 44, child: child)],
+      return Directionality(
+        textDirection: TextDirection.ltr,
+        child: Wrap(
+          spacing: gap,
+          runSpacing: gap,
+          children: [for (final child in children) SizedBox(width: w, height: small ? 42 : 46, child: child)],
+        ),
       );
     },
   );
@@ -225,33 +208,30 @@ class _Grid extends StatelessWidget {
 class _OpButton extends StatelessWidget {
   const _OpButton({
     super.key,
-    this.label,
-    this.icon,
+    required this.label,
     required this.tooltip,
     required this.enabled,
     required this.active,
     required this.onTap,
-    this.dashed = false,
     this.struck = false,
-    this.tone,
+    this.accent = false,
+    this.small = false,
   });
 
-  final String? label;
-  final IconData? icon;
+  final String label;
   final String tooltip;
   final bool enabled;
   final bool active;
-  final bool dashed;
-
   final bool struck;
-  final Color? tone;
+  final bool accent;
+  final bool small;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final bp = context.bp;
-    final fg = active ? bp.onInk : (tone ?? bp.ink);
-    final lit = tone != null && enabled;
+    final tone = accent ? bp.accent : bp.ink;
+    final fg = active ? bp.onInk : tone;
     return Tooltip(
       message: tooltip,
       child: Semantics(
@@ -263,25 +243,29 @@ class _OpButton extends StatelessWidget {
           duration: const Duration(milliseconds: 150),
           opacity: enabled || active ? 1 : 0.35,
           child: Material(
-            color: active ? bp.ink : (lit ? tone!.withValues(alpha: 0.14) : Colors.transparent),
+            color: active ? bp.ink : Colors.transparent,
             child: InkWell(
               onTap: enabled ? onTap : null,
               child: Container(
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  border: Border.all(color: tone ?? bp.ink.withValues(alpha: 0.7), width: tone != null ? 1.5 : 1),
+                  border: Border.all(
+                    color: tone.withValues(alpha: accent ? 1 : 0.7),
+                    width: accent ? 1.5 : 1,
+                  ),
                 ),
-                child: icon != null
-                    ? Icon(icon, size: tone != null ? 20 : 18, color: fg)
-                    : Text(
-                        label!,
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                child: ExcludeSemantics(
+                  child: SignGlyph(
+                    label,
+                    style: (small ? Theme.of(context).textTheme.titleLarge : Theme.of(context).textTheme.titleMedium)
+                        ?.copyWith(
                           color: fg,
                           fontWeight: FontWeight.w600,
                           decoration: struck ? TextDecoration.lineThrough : null,
                           decorationThickness: 2,
                         ),
-                      ),
+                  ),
+                ),
               ),
             ),
           ),

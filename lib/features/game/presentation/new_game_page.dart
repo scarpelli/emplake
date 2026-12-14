@@ -257,7 +257,7 @@ class _DailyDone extends ConsumerWidget {
                 const SizedBox(height: 22),
                 Eyebrow(l.dailyYourSolution),
                 const SizedBox(height: 6),
-                FormulaPanel(tokens: linearTokens(board), latex: latexOf(board), compact: true),
+                FormulaPanel(latex: latexOf(board), compact: true),
               ],
               const SizedBox(height: 22),
               Container(

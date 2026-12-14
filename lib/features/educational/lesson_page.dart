@@ -14,7 +14,9 @@ import '../game/domain/catalog.dart';
 import '../game/domain/expr.dart';
 import '../game/domain/format.dart';
 import '../game/domain/replay.dart';
-import '../game/presentation/tree_view.dart';
+import '../game/domain/strip.dart';
+import '../game/presentation/formula_panel.dart';
+import '../game/presentation/strip_view.dart';
 import '../settings/settings_controller.dart';
 
 String _symbol(Enum op) => op is BinOp ? op.label : (op as UnOp).label;
@@ -162,14 +164,6 @@ class _LessonPlayerPageState extends ConsumerState<LessonPlayerPage> {
     final steps = replaySolution(lesson.example.number, lesson.example.solution);
     final step = steps[_step.clamp(0, steps.length - 1)];
     final last = _step >= steps.length - 1;
-    final demo = GameState(
-      mode: GameMode.educational,
-      level: lesson.example.level,
-      board: step.board,
-      secondsLeft: 0,
-      phase: last ? GamePhase.solved : GamePhase.playing,
-      practice: true,
-    );
 
     return ContentWidth(
       child: ListView(
@@ -194,12 +188,11 @@ class _LessonPlayerPageState extends ConsumerState<LessonPlayerPage> {
           Text(_example(lesson.op, context), style: t.bodyMedium?.copyWith(color: bp.muted)),
           const SizedBox(height: 16),
           Container(
-            height: 260,
+            constraints: const BoxConstraints(minHeight: 120),
+            alignment: Alignment.center,
             decoration: BoxDecoration(border: Border.all(color: bp.line)),
             padding: const EdgeInsets.all(8),
-            child: IgnorePointer(
-              child: TreeView(state: demo, onTapNode: (_) {}, onTapGap: (_) {}),
-            ),
+            child: StripView(strip: Strip.fromBoard(step.board)),
           ),
           const SizedBox(height: 10),
           Semantics(
@@ -210,7 +203,7 @@ class _LessonPlayerPageState extends ConsumerState<LessonPlayerPage> {
             ),
           ),
           const SizedBox(height: 6),
-          Text(linearText(step.board), style: t.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+          FormulaPanel(latex: latexOf(step.board), compact: true),
           const SizedBox(height: 12),
           Row(
             children: [

@@ -3,7 +3,6 @@
   "appTitle": "Emplake",
   "soundOn": "Som ligado",
   "soundOff": "Som desligado",
-  "soundOffShort": "som desligado",
   "navHome": "Início",
   "navHistory": "Resolvidos",
   "navGame": "Jogo",
@@ -27,18 +26,6 @@
     }
   },
   "loginCredit": "Jogo concebido por Prof. Walter A. Carnielli",
-  "teamNames": "{first} e {second}",
-  "@teamNames": {
-    "placeholders": {
-      "first": {
-        "type": "String"
-      },
-      "second": {
-        "type": "String"
-      }
-    }
-  },
-  "language": "Idioma",
   "loginOr": "OU",
   "loginGoogle": "Entrar com Google",
   "loginGoogleError": "Não foi possível entrar com o Google. Tente de novo.",
@@ -123,14 +110,6 @@
   "blindShort": "às cegas",
   "hintsCount": "{count, plural, =0{sem dicas} =1{1 dica} other{{count} dicas}}",
   "@hintsCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "streakShort": "🔥 {count}",
-  "@streakShort": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -232,40 +211,8 @@
       }
     }
   },
-  "treeGrowsHint": "a árvore cresce para cima\nconforme você liga os números",
-  "hintStart": "Toque entre dois números e escolha um operador, ou arraste o sinal até o vão. O = entra do mesmo jeito, uma única vez. Arraste um sinal para outro vão para movê-lo, ou para fora da árvore para tirá-lo.",
-  "paletteBetween": "ENTRE NÚMEROS",
-  "paletteOver": "SOBRE UM TRECHO",
-  "paletteTapGap": "toque num vão ou num sinal",
-  "paletteTapNode": "toque num número ou ramo",
-  "paletteGapSelected": "vão selecionado",
-  "paletteNodeSelected": "nó selecionado: {node}",
-  "@paletteNodeSelected": {
-    "placeholders": {
-      "node": {
-        "type": "String"
-      }
-    }
-  },
-  "paletteCarryingOver": "levando {sign}: toque num número ou ramo",
-  "@paletteCarryingOver": {
-    "placeholders": {
-      "sign": {
-        "type": "String"
-      }
-    }
-  },
-  "dropOverOnGap": "Esse sinal vai em cima de um número ou de um ramo, e não entre dois números.",
-  "dropBetweenOnNode": "Esse sinal vai entre dois números, num dos vãos tracejados.",
-  "paletteCarrying": "levando {sign}: toque num vão",
-  "@paletteCarrying": {
-    "placeholders": {
-      "sign": {
-        "type": "String"
-      }
-    }
-  },
-  "gapLabel": "vão {n}",
+  "hintStart": "Arraste um sinal até o espaço entre dois números, ou toque no espaço e escolha o sinal. Para tirar um sinal, arraste-o para fora da conta.",
+  "gapLabel": "espaço {n}",
   "@gapLabel": {
     "placeholders": {
       "n": {
@@ -293,21 +240,7 @@
       }
     }
   },
-  "hintLink": "Comece ligando o {a} e o {b} com {op}.",
-  "hintLinkGrouped": "Comece ligando o {a} e o {b} com {op}, e ponha ( ) nesse ramo.",
-  "@hintLinkGrouped": {
-    "placeholders": {
-      "a": {
-        "type": "int"
-      },
-      "b": {
-        "type": "int"
-      },
-      "op": {
-        "type": "String"
-      }
-    }
-  },
+  "hintLink": "Entre o {a} e o {b} vai {op}.",
   "@hintLink": {
     "placeholders": {
       "a": {
@@ -340,7 +273,7 @@
       }
     }
   },
-  "tutorialTapGap": "Toque no vão entre o {a} e o {b} (o quadradinho tracejado).",
+  "tutorialTapGap": "Arraste o × até o espaço entre o {a} e o {b}.",
   "@tutorialTapGap": {
     "placeholders": {
       "a": {
@@ -351,10 +284,8 @@
       }
     }
   },
-  "tutorialPickTimes": "Agora escolha × para ligar os dois. Dá também para arrastar o sinal até o vão.",
-  "tutorialLinkThree": "A árvore cresceu! Ligue o resultado com o 3: toque no próximo vão.",
-  "tutorialEqualsGap": "1 × 2 × 3 vale 6. Toque no último vão para pôr o =.",
-  "tutorialPickEquals": "Escolha o =.",
+  "tutorialLinkThree": "Agora mais um × entre o 2 e o 3.",
+  "tutorialEqualsGap": "1 × 2 × 3 dá 6. Leve o = para o espaço entre o 3 e o 6.",
   "tutorialVerify": "6 = 6! Toque em Verificar para conferir.",
   "tutorialOffScript": "Tudo bem experimentar! Para seguir o tutorial, use ↶ desfazer até voltar ao passo anterior.",
   "tutorialSkip": "PULAR TUTORIAL",
@@ -371,55 +302,25 @@
   "close": "Fechar",
   "skipYes": "SIM, MOSTRAR",
   "skipNo": "NÃO, PULAR",
-  "seeSolution": "Ver uma solução",
   "seeSolutionShort": "SOLUÇÃO",
   "@seeSolutionShort": {
     "description": "Ação curta no lugar de Pular quando o tempo acaba: ver uma solução."
   },
   "verify": "VERIFICAR",
-  "linksLeft": "{count, plural, =1{FALTA 1 LIGAÇÃO} other{FALTAM {count} LIGAÇÕES}}",
-  "@linksLeft": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "fixError": "CORRIJA O ERRO",
   "latex": "LATEX",
   "copy": "Copiar",
   "copied": "Copiado!",
   "pause": "Pausar",
   "pausedTitle": "PAUSADO",
-  "pausedBody": "A árvore fica escondida durante a pausa.",
+  "pausedBody": "A conta fica escondida durante a pausa.",
   "resume": "Continuar",
   "timeUp": "tempo esgotado",
-  "leftSide": "esquerda {value}",
-  "@leftSide": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-  "rightSide": "direita {value}",
-  "@rightSide": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-  "equalityTrue": "igualdade verdadeira",
-  "equalityFalse": "igualdade falsa",
   "loadingNumber": "SORTEANDO UM NÚMERO…",
-  "allSolved": "Você já resolveu todos os números deste nível!",
   "allSolvedCatalog": "Você resolveu todos os números deste nível por enquanto! Tente outro nível ou digite um número no modo Específico.",
   "alreadySolved": "Você já resolveu este número neste nível. Pode jogar de novo, mas sem pontos.",
   "noGame": "Nenhuma partida em andamento.",
   "newGame": "NOVA PARTIDA",
-  "treeTitleDesktop": "ÁRVORE DA EXPRESSÃO · clique num nó · Tab alterna",
-  "formula": "FÓRMULA",
   "infoNumber": "NÚMERO",
   "infoDigits": "DÍGITOS",
   "infoMode": "MODO",
@@ -437,7 +338,7 @@
     }
   },
   "errDivisionByZero": "DIVISÃO POR ZERO",
-  "errDivisionByZeroBody": "Não dá para dividir por zero. Troque o nó destacado.",
+  "errDivisionByZeroBody": "Não dá para dividir por zero. Troque o sinal destacado.",
   "errNonIntegerDivision": "DIVISÃO NÃO INTEIRA: {a} ÷ {b} = {result}",
   "@errNonIntegerDivision": {
     "placeholders": {
@@ -452,7 +353,7 @@
       }
     }
   },
-  "errNonIntegerDivisionBody": "No nível {level}, toda divisão precisa ter resultado inteiro. Troque o nó destacado ou mude a estrutura.",
+  "errNonIntegerDivisionBody": "No nível {level}, toda divisão precisa ter resultado inteiro. Troque o sinal destacado ou mude os parênteses.",
   "@errNonIntegerDivisionBody": {
     "placeholders": {
       "level": {
@@ -471,7 +372,7 @@
   "errComplexPower": "POTÊNCIA NÃO REAL",
   "errComplexPowerBody": "Base negativa com expoente não inteiro não dá um número real.",
   "errTooLarge": "NÚMERO GRANDE DEMAIS",
-  "errTooLargeBody": "O resultado passou do limite. Tente outra estrutura.",
+  "errTooLargeBody": "O resultado passou do limite. Tente outra conta.",
   "errNotAllowed": "OPERADOR FORA DO NÍVEL",
   "errNotAllowedBody": "Esse operador não está liberado neste nível.",
   "resultTrue": "IGUALDADE VERDADEIRA",
@@ -590,12 +491,11 @@
   "themeDark": "Escuro",
   "themeHint": "Segue o tema do aparelho até você escolher outro.",
   "settingsGame": "JOGO",
-  "settingsAbout": "SOBRE",
   "settingsLiveValues": "Valores em tempo real",
-  "settingsLiveValuesHint": "Mostra quanto vale cada ramo e cada lado do = enquanto você monta.",
+  "settingsLiveValuesHint": "Mostra quanto vale cada lado do = enquanto você monta.",
   "settingsHaptics": "Vibração",
   "settingsReduceMotion": "Reduzir animações",
-  "settingsReduceMotionHint": "Desliga as animações da árvore, da comemoração e das dicas.",
+  "settingsReduceMotionHint": "Desliga as animações dos sinais, da comemoração e das dicas.",
   "settingsHints": "Tutorial da primeira partida",
   "settingsHintsHint": "Ligue para refazer o passo a passo (1 × 2 × 3 = 6) na próxima partida.",
   "seedColor": "COR SEMENTE",
@@ -607,8 +507,9 @@
   "soundEffects": "Efeitos sonoros",
   "music": "Música",
   "languageSection": "IDIOMA",
-  "account": "CONTA",
   "signOut": "Sair",
+  "accountTooltip": "Sua conta",
+  "accountProfile": "Ver perfil",
   "settingsReset": "RESTAURAR PADRÃO",
   "settingsResetTitle": "Restaurar as configurações padrão?",
   "settingsResetBody": "Tema, cor, tamanho do texto, opções de jogo, som e idioma voltam ao padrão. Seu progresso, pontos e recordes não mudam.",
@@ -635,28 +536,72 @@
   "avatarGroupSide": "LATERAIS",
   "avatarGroupAcc": "ACESSÓRIOS",
   "avatarHead": "{v, select, rounded{arredondada} square{quadrada} capsule{cápsula} round{redonda} octagon{octógono} other{–}}",
-  "@avatarHead": { "placeholders": { "v": { "type": "String" } } },
+  "@avatarHead": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
   "avatarTop": "{v, select, none{nada} antenna{antena} twoAntennas{duas antenas} spring{mola} heart{coração} propeller{hélice} dome{cúpula} crown{coroa} other{–}}",
-  "@avatarTop": { "placeholders": { "v": { "type": "String" } } },
+  "@avatarTop": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
   "avatarEyes": "{v, select, round{redondos} lashes{cílios} hearts{corações} wink{piscando} sleepy{sonolentos} glasses{óculos} visor{visor} cyclops{ciclope} other{–}}",
-  "@avatarEyes": { "placeholders": { "v": { "type": "String" } } },
+  "@avatarEyes": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
   "avatarMouth": "{v, select, smile{sorriso} teeth{dentinhos} open{aberta} wave{onda} grille{grade} line{linha} other{–}}",
-  "@avatarMouth": { "placeholders": { "v": { "type": "String" } } },
+  "@avatarMouth": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
   "avatarSide": "{v, select, none{nada} bolts{parafusos} headphones{fones} gears{engrenagens} rods{hastes} other{–}}",
-  "@avatarSide": { "placeholders": { "v": { "type": "String" } } },
+  "@avatarSide": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
   "avatarAcc": "{v, select, none{nada} cheeks{bochechas} bowTie{gravata} tie{gravata longa} medal{medalha} other{–}}",
-  "@avatarAcc": { "placeholders": { "v": { "type": "String" } } },
-  "helpTitle": "COMO JOGAR",
+  "@avatarAcc": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
   "helpPageTitle": "Como jogar",
   "helpTabPlay": "JOGAR",
   "helpTabOperators": "OPERADORES",
   "helpTabScoring": "PONTOS",
   "helpExample": "EXEMPLO",
-  "helpExampleCaption": "1236 → 1 × 2 × 3 = 6. Cada ligação sobe um andar na árvore.",
+  "helpExampleCaption": "Com a placa 1236 dá para fazer 1 × 2 × 3 = 6.",
   "helpKeys": "TECLADO",
-  "helpKeysList": "Enter verificar · Esc pular · Tab seleção · Ctrl+Z desfazer · ⌫ remover · H dica\n+ − * / ^ = ( ) operadores · ! fatorial · r √ · c ∛ · a |x| · n −x · f ⌊x⌋ · F ⌈x⌉",
-  "helpOperatorsIntro": "Os binários (+ − × ÷ xʸ) ligam dois blocos num vão. Os outros agem sobre um trecho: toque num número ou ramo e escolha.",
-  "helpPrecedence": "A conta segue a ordem usual: primeiro xʸ, depois × e ÷, e por último + e −. Um sinal como √, ! ou −x vale só para o número ou ramo em que foi colocado. Para fazer uma parte antes, toque no ramo e use ( ) antes de ligá-lo ao resto.",
+  "helpKeysList": "Enter verificar · Esc pular · ← → mover o cursor · Ctrl+Z desfazer · ⌫ apagar · H dica\n+ − * / ^ = sinais · ( ) parênteses · | módulo · [ ] piso · {lb} {rb} teto · ! fatorial · r √ · c ∛ · n −x",
+  "@helpKeysList": {
+    "placeholders": {
+      "lb": {
+        "type": "String"
+      },
+      "rb": {
+        "type": "String"
+      }
+    }
+  },
+  "helpOperatorsIntro": "Os sinais + − × ÷ xʸ ficam entre dois números. √, ∛ e −x vão antes de um número ou de um parêntese, e o ! vai depois.",
   "opAdd": "Soma",
   "opSub": "Subtração",
   "opMul": "Multiplicação",
@@ -695,7 +640,7 @@
       }
     }
   },
-  "lessonStepLink": "Ligamos o {a} e o {b} com {op} ({name}).",
+  "lessonStepLink": "Colocamos {op} ({name}) entre o {a} e o {b}.",
   "@lessonStepLink": {
     "placeholders": {
       "a": {
@@ -712,7 +657,7 @@
       }
     }
   },
-  "lessonStepUnary": "Aplicamos {op} ({name}) sobre o trecho.",
+  "lessonStepUnary": "Colocamos {op} ({name}).",
   "@lessonStepUnary": {
     "placeholders": {
       "op": {
@@ -736,9 +681,8 @@
   },
   "help1": "Use os quatro dígitos da placa na ordem em que aparecem.",
   "help2": "O = entra entre dois números, uma única vez, e separa os dois lados.",
-  "help3": "Toque num vão (ou arraste um sinal até ele) para ligar dois blocos com + − × ÷ xʸ. Toque num nó para trocar o operador ou aplicar √, !, |x| e outros sobre aquele trecho; ( ) agrupa o trecho. Arraste um sinal ou o = para outro vão para movê-lo; arraste para fora da árvore, ou use ⌫, para tirá-lo.",
-  "help4": "Abra o LATEX ▾ ao lado da fórmula para vê-la em LaTeX e copiar o código. Verificar confere se os dois lados são iguais. Pular pergunta se você quer ver uma solução; se não quiser, o número volta outro dia.",
-  "helpEasyOps": "todos, inclusive ⌊x⌋ ⌈x⌉",
+  "help3": "Arraste um sinal até o espaço entre dois números, ou toque no espaço e depois no sinal. Parênteses e os outros pares entram em duas partes, uma para abrir e outra para fechar. Para mudar um sinal de lugar, arraste-o; para tirar, arraste-o para fora da conta ou toque nele e no ✕.",
+  "help4": "A conta aparece em LaTeX logo abaixo, e o botão Copiar leva o código. Verificar confere se os dois lados são iguais. Pular pergunta se você quer ver uma solução; se não quiser, o número volta outro dia.",
   "helpFraction": "Divisão com resultado não inteiro (como 5 ÷ 2) só vale no Fácil.",
   "helpScoringTitle": "PONTUAÇÃO",
   "helpScoringTime": "TEMPO",
@@ -761,12 +705,12 @@
   },
   "helpScoringLate": "Se o tempo acabar, ainda dá para terminar e o número conta como resolvido, mas vale 0 pontos.",
   "helpScoringReplay": "Repetir um número que você já resolveu no mesmo nível não dá pontos de novo.",
-  "helpScoringHints": "Dicas: a 1ª mostra onde vai o = (fica com 2/3 dos pontos), a 2ª uma primeira ligação (1/3), a 3ª revela a solução (0 pontos; o número volta ao sorteio).",
+  "helpScoringHints": "Dicas: a 1ª mostra onde vai o = (fica com 2/3 dos pontos), a 2ª mostra um sinal e onde ele vai (1/3), a 3ª revela a solução (0 pontos; o número volta ao sorteio).",
   "helpScoringBlind": "Às cegas: jogando o número inteiro com os valores em tempo real desligados, os pontos valem ×1,25.",
   "helpScoringCombo": "Combo: cada acerto seguido, no tempo e sem dicas, soma +10% (até +50%). Pular zera o combo.",
   "helpDayStreak": "Dias seguidos: resolva pelo menos uma placa por dia, em qualquer modo, para a sequência crescer. Ver a solução não conta.",
   "helpScoringPractice": "Treino e lições não valem pontos.",
-  "helpScoringPause": "Você tem uma pausa de {seconds}s por número; durante a pausa o relógio para e a árvore fica escondida.",
+  "helpScoringPause": "Você tem uma pausa de {seconds}s por número; durante a pausa o relógio para e a conta fica escondida.",
   "@helpScoringPause": {
     "placeholders": {
       "seconds": {
@@ -935,25 +879,6 @@
       }
     }
   },
-  "ruleShortRequire": "use {op}",
-  "@ruleShortRequire": {
-    "placeholders": {
-      "op": {
-        "type": "String"
-      }
-    }
-  },
-  "ruleShortEquals": "= entre {a} e {b}",
-  "@ruleShortEquals": {
-    "placeholders": {
-      "a": {
-        "type": "int"
-      },
-      "b": {
-        "type": "int"
-      }
-    }
-  },
   "ruleBroken": "Verdadeira, mas fora da regra",
   "runRight": "CERTO!",
   "runRightDetail": "A próxima placa aparece em instantes.",
@@ -1042,5 +967,121 @@
   "accountPasswordError": "Não foi possível mudar a senha. Tente de novo.",
   "accountForgotPassword": "Esqueci a senha",
   "accountResetSent": "Mandamos para {email} um link para você criar uma senha nova.",
-  "@accountResetSent": {"placeholders": {"email": {"type": "String"}}}
+  "@accountResetSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "slotBetween": "espaço entre {a} e {b}",
+  "@slotBetween": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "slotStart": "espaço antes do {a}",
+  "@slotStart": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      }
+    }
+  },
+  "slotEnd": "espaço depois do {a}",
+  "@slotEnd": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      }
+    }
+  },
+  "verifyMissingSign": "FALTA UM SINAL",
+  "verifyUnclosed": "FALTA FECHAR {sign}",
+  "@verifyUnclosed": {
+    "placeholders": {
+      "sign": {
+        "type": "String"
+      }
+    }
+  },
+  "verifyStray": "SOBROU UM {sign}",
+  "@verifyStray": {
+    "placeholders": {
+      "sign": {
+        "type": "String"
+      }
+    }
+  },
+  "verifyMissingEquals": "FALTA O =",
+  "paletteOps": "OPERAÇÕES",
+  "paletteFunctions": "FUNÇÕES",
+  "paletteBrackets": "ABRIR E FECHAR",
+  "tipOpenParen": "Abre parêntese",
+  "tipCloseParen": "Fecha parêntese",
+  "tipOpen": "Abre · {name}",
+  "@tipOpen": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tipClose": "Fecha · {name}",
+  "@tipClose": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "paletteCarryHint": "toque num espaço da conta",
+  "paletteSlotHint": "escolha um sinal",
+  "paletteSignHint": "escolha outro sinal para trocar",
+  "treeTitle": "ÁRVORE",
+  "showTree": "Ver a árvore",
+  "dropNowhere": "Esse sinal não cabe aí.",
+  "tutorialTapSlot": "Agora toque no espaço entre o {a} e o {b}.",
+  "@tutorialTapSlot": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "teamNames": "{first} e {second}",
+  "@teamNames": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "hintLinkGrouped": "Entre o {a} e o {b} vai {op}, com essa parte entre parênteses.",
+  "@hintLinkGrouped": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      },
+      "op": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAbout": "SOBRE",
+  "helpPrecedence": "A conta segue a ordem usual: primeiro xʸ, depois × e ÷, e por último + e −. Para fazer uma parte antes, ponha essa parte entre parênteses."
 }

@@ -120,7 +120,7 @@ Os operadores são + − × ÷ e −x √ ! |x|. A divisão não inteira dá err
 
 - **Dificuldade:** ★☆☆ (1)
 - **Solução:** `1 = (1 + 5) ÷ 6` → cada lado vale **1**
-- **LaTeX:** `1 = \frac{1+5}{6}`
+- **LaTeX:** `1 = \left(1+5\right) / 6`
 - **Código:** `=(1,/(+(1,5),6))`
 - **Operadores:** + ÷ · 6 nós (6 nós indicam só dois binários além do =) · "=" depois do 1º dígito
 - **Trivial (×0):** não · **Placa do dia:** não
@@ -224,7 +224,7 @@ Os operadores são + − × ÷ e −x √ ! |x|. A divisão não inteira dá err
 
 - **Dificuldade:** ★☆☆ (1)
 - **Solução:** `2 + 6 ÷ 6 = 3` → cada lado vale **3**
-- **LaTeX:** `2+\frac{6}{6} = 3`
+- **LaTeX:** `2+6 / 6 = 3`
 - **Código:** `=(+(2,/(6,6)),3)`
 - **Operadores:** + ÷ · 6 nós (6 nós indicam só dois binários além do =) · "=" depois do 3º dígito
 - **Trivial (×0):** não · **Placa do dia:** não
@@ -237,7 +237,7 @@ Os operadores são + − × ÷ e −x √ ! |x|. A divisão não inteira dá err
 
 - **Dificuldade:** ★☆☆ (1)
 - **Solução:** `8 = 9 − 6 ÷ 6` → cada lado vale **8**
-- **LaTeX:** `8 = 9-\frac{6}{6}`
+- **LaTeX:** `8 = 9-6 / 6`
 - **Código:** `=(8,-(9,/(6,6)))`
 - **Operadores:** − ÷ · 6 nós (6 nós indicam só dois binários além do =) · "=" depois do 1º dígito
 - **Trivial (×0):** não · **Placa do dia:** não
@@ -263,7 +263,7 @@ Os operadores são + − × ÷ e −x √ ! |x|. A divisão não inteira dá err
 
 - **Dificuldade:** ★☆☆ (1)
 - **Solução:** `2 = 8 ÷ (4 × 1)` → cada lado vale **2**
-- **LaTeX:** `2 = \frac{8}{4 \times 1}`
+- **LaTeX:** `2 = 8 / \left(4 \times 1\right)`
 - **Código:** `=(2,/(8,*(4,1)))`
 - **Operadores:** × ÷ · 6 nós (6 nós indicam só dois binários além do =) · "=" depois do 1º dígito
 - **Trivial (×0):** não · **Placa do dia:** não
@@ -276,7 +276,7 @@ Os operadores são + − × ÷ e −x √ ! |x|. A divisão não inteira dá err
 
 - **Dificuldade:** ★☆☆ (1)
 - **Solução:** `4 = 8 ÷ 4 + 2` → cada lado vale **4**
-- **LaTeX:** `4 = \frac{8}{4}+2`
+- **LaTeX:** `4 = 8 / 4+2`
 - **Código:** `=(4,+(/(8,4),2))`
 - **Operadores:** + ÷ · 6 nós (6 nós indicam só dois binários além do =) · "=" depois do 1º dígito
 - **Trivial (×0):** não · **Placa do dia:** não
@@ -302,7 +302,7 @@ Os operadores são + − × ÷ e −x √ ! |x|. A divisão não inteira dá err
 
 - **Dificuldade:** ★★☆ (2)
 - **Solução:** `2 = (7 + 3) ÷ 5` → cada lado vale **2**
-- **LaTeX:** `2 = \frac{7+3}{5}`
+- **LaTeX:** `2 = \left(7+3\right) / 5`
 - **Código:** `=(2,/(+(7,3),5))`
 - **Operadores:** + ÷ · 6 nós (6 nós indicam só dois binários além do =) · "=" depois do 1º dígito
 - **Trivial (×0):** não · **Placa do dia:** pode sair
@@ -340,7 +340,7 @@ Os operadores são + − × ÷ e −x √ ! |x|. A divisão não inteira dá err
 
 - **Dificuldade:** ★★☆ (2)
 - **Solução:** `√(2 ÷ 2 + 8) = 3` → cada lado vale **3**
-- **LaTeX:** `\sqrt{\frac{2}{2}+8} = 3`
+- **LaTeX:** `\sqrt{2 / 2+8} = 3`
 - **Código:** `=(s(+(/(2,2),8)),3)`
 - **Operadores:** + ÷ √ · 7 nós (6 nós indicam só dois binários além do =) · "=" depois do 3º dígito
 - **Trivial (×0):** não · **Placa do dia:** pode sair
@@ -405,7 +405,7 @@ Os operadores são + − × ÷ e −x √ ! |x|. A divisão não inteira dá err
 
 - **Dificuldade:** ★★☆ (2)
 - **Solução:** `√9 + 7 ÷ 7 = 4` → cada lado vale **4**
-- **LaTeX:** `\sqrt{9}+\frac{7}{7} = 4`
+- **LaTeX:** `\sqrt{9}+7 / 7 = 4`
 - **Código:** `=(+(s(9),/(7,7)),4)`
 - **Operadores:** + ÷ √ · 7 nós (6 nós indicam só dois binários além do =) · "=" depois do 3º dígito
 - **Trivial (×0):** não · **Placa do dia:** pode sair
@@ -481,7 +481,7 @@ Os operadores são + − × ÷ e −x √ ! |x|. A divisão não inteira dá err
 
 - **Dificuldade:** ★★★ (3)
 - **Solução:** `(√9)! + 6 ÷ 6 = 7` → cada lado vale **7**
-- **LaTeX:** `\sqrt{9}!+\frac{6}{6} = 7`
+- **LaTeX:** `\sqrt{9}!+6 / 6 = 7`
 - **Código:** `=(+(!(s(9)),/(6,6)),7)`
 - **Operadores:** + ÷ √ ! · 8 nós (6 nós indicam só dois binários além do =) · "=" depois do 3º dígito
 - **Trivial (×0):** não · **Placa do dia:** não

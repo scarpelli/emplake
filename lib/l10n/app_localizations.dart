@@ -5,9 +5,29 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
+import 'app_localizations_ar.dart';
+import 'app_localizations_bn.dart';
+import 'app_localizations_de.dart';
 import 'app_localizations_en.dart';
 import 'app_localizations_es.dart';
+import 'app_localizations_fil.dart';
+import 'app_localizations_fr.dart';
+import 'app_localizations_hi.dart';
+import 'app_localizations_id.dart';
+import 'app_localizations_it.dart';
+import 'app_localizations_ja.dart';
+import 'app_localizations_jv.dart';
+import 'app_localizations_ko.dart';
+import 'app_localizations_ml.dart';
+import 'app_localizations_pl.dart';
+import 'app_localizations_pnb.dart';
 import 'app_localizations_pt.dart';
+import 'app_localizations_ru.dart';
+import 'app_localizations_ta.dart';
+import 'app_localizations_tr.dart';
+import 'app_localizations_ur.dart';
+import 'app_localizations_vi.dart';
+import 'app_localizations_zh.dart';
 
 // ignore_for_file: type=lint
 
@@ -95,9 +115,29 @@ abstract class AppLocalizations {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
+    Locale('ar'),
+    Locale('bn'),
+    Locale('de'),
     Locale('en'),
     Locale('es'),
+    Locale('fil'),
+    Locale('fr'),
+    Locale('hi'),
+    Locale('id'),
+    Locale('it'),
+    Locale('ja'),
+    Locale('jv'),
+    Locale('ko'),
+    Locale('ml'),
+    Locale('pl'),
+    Locale('pnb'),
     Locale('pt'),
+    Locale('ru'),
+    Locale('ta'),
+    Locale('tr'),
+    Locale('ur'),
+    Locale('vi'),
+    Locale('zh'),
   ];
 
   /// No description provided for @appTitle.
@@ -117,12 +157,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Som desligado'**
   String get soundOff;
-
-  /// No description provided for @soundOffShort.
-  ///
-  /// In pt, this message translates to:
-  /// **'som desligado'**
-  String get soundOffShort;
 
   /// No description provided for @navHome.
   ///
@@ -219,18 +253,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Jogo concebido por Prof. Walter A. Carnielli'**
   String get loginCredit;
-
-  /// No description provided for @teamNames.
-  ///
-  /// In pt, this message translates to:
-  /// **'{first} e {second}'**
-  String teamNames(String first, String second);
-
-  /// No description provided for @language.
-  ///
-  /// In pt, this message translates to:
-  /// **'Idioma'**
-  String get language;
 
   /// No description provided for @loginOr.
   ///
@@ -436,12 +458,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{sem dicas} =1{1 dica} other{{count} dicas}}'**
   String hintsCount(int count);
 
-  /// No description provided for @streakShort.
-  ///
-  /// In pt, this message translates to:
-  /// **'🔥 {count}'**
-  String streakShort(int count);
-
   /// No description provided for @comingSoon.
   ///
   /// In pt, this message translates to:
@@ -622,82 +638,16 @@ abstract class AppLocalizations {
   /// **'{points} pts'**
   String pointsShort(int points);
 
-  /// No description provided for @treeGrowsHint.
-  ///
-  /// In pt, this message translates to:
-  /// **'a árvore cresce para cima\nconforme você liga os números'**
-  String get treeGrowsHint;
-
   /// No description provided for @hintStart.
   ///
   /// In pt, this message translates to:
-  /// **'Toque entre dois números e escolha um operador, ou arraste o sinal até o vão. O = entra do mesmo jeito, uma única vez. Arraste um sinal para outro vão para movê-lo, ou para fora da árvore para tirá-lo.'**
+  /// **'Arraste um sinal até o espaço entre dois números, ou toque no espaço e escolha o sinal. Para tirar um sinal, arraste-o para fora da conta.'**
   String get hintStart;
-
-  /// No description provided for @paletteBetween.
-  ///
-  /// In pt, this message translates to:
-  /// **'ENTRE NÚMEROS'**
-  String get paletteBetween;
-
-  /// No description provided for @paletteOver.
-  ///
-  /// In pt, this message translates to:
-  /// **'SOBRE UM TRECHO'**
-  String get paletteOver;
-
-  /// No description provided for @paletteTapGap.
-  ///
-  /// In pt, this message translates to:
-  /// **'toque num vão ou num sinal'**
-  String get paletteTapGap;
-
-  /// No description provided for @paletteTapNode.
-  ///
-  /// In pt, this message translates to:
-  /// **'toque num número ou ramo'**
-  String get paletteTapNode;
-
-  /// No description provided for @paletteGapSelected.
-  ///
-  /// In pt, this message translates to:
-  /// **'vão selecionado'**
-  String get paletteGapSelected;
-
-  /// No description provided for @paletteNodeSelected.
-  ///
-  /// In pt, this message translates to:
-  /// **'nó selecionado: {node}'**
-  String paletteNodeSelected(String node);
-
-  /// No description provided for @paletteCarryingOver.
-  ///
-  /// In pt, this message translates to:
-  /// **'levando {sign}: toque num número ou ramo'**
-  String paletteCarryingOver(String sign);
-
-  /// No description provided for @dropOverOnGap.
-  ///
-  /// In pt, this message translates to:
-  /// **'Esse sinal vai em cima de um número ou de um ramo, e não entre dois números.'**
-  String get dropOverOnGap;
-
-  /// No description provided for @dropBetweenOnNode.
-  ///
-  /// In pt, this message translates to:
-  /// **'Esse sinal vai entre dois números, num dos vãos tracejados.'**
-  String get dropBetweenOnNode;
-
-  /// No description provided for @paletteCarrying.
-  ///
-  /// In pt, this message translates to:
-  /// **'levando {sign}: toque num vão'**
-  String paletteCarrying(String sign);
 
   /// No description provided for @gapLabel.
   ///
   /// In pt, this message translates to:
-  /// **'vão {n}'**
+  /// **'espaço {n}'**
   String gapLabel(int n);
 
   /// No description provided for @removeOperator.
@@ -721,14 +671,8 @@ abstract class AppLocalizations {
   /// No description provided for @hintLink.
   ///
   /// In pt, this message translates to:
-  /// **'Comece ligando o {a} e o {b} com {op}.'**
+  /// **'Entre o {a} e o {b} vai {op}.'**
   String hintLink(int a, int b, String op);
-
-  /// No description provided for @hintLinkGrouped.
-  ///
-  /// In pt, this message translates to:
-  /// **'Comece ligando o {a} e o {b} com {op}, e ponha ( ) nesse ramo.'**
-  String hintLinkGrouped(int a, int b, String op);
 
   /// No description provided for @hintTooltip.
   ///
@@ -763,32 +707,20 @@ abstract class AppLocalizations {
   /// No description provided for @tutorialTapGap.
   ///
   /// In pt, this message translates to:
-  /// **'Toque no vão entre o {a} e o {b} (o quadradinho tracejado).'**
+  /// **'Arraste o × até o espaço entre o {a} e o {b}.'**
   String tutorialTapGap(int a, int b);
-
-  /// No description provided for @tutorialPickTimes.
-  ///
-  /// In pt, this message translates to:
-  /// **'Agora escolha × para ligar os dois. Dá também para arrastar o sinal até o vão.'**
-  String get tutorialPickTimes;
 
   /// No description provided for @tutorialLinkThree.
   ///
   /// In pt, this message translates to:
-  /// **'A árvore cresceu! Ligue o resultado com o 3: toque no próximo vão.'**
+  /// **'Agora mais um × entre o 2 e o 3.'**
   String get tutorialLinkThree;
 
   /// No description provided for @tutorialEqualsGap.
   ///
   /// In pt, this message translates to:
-  /// **'1 × 2 × 3 vale 6. Toque no último vão para pôr o =.'**
+  /// **'1 × 2 × 3 dá 6. Leve o = para o espaço entre o 3 e o 6.'**
   String get tutorialEqualsGap;
-
-  /// No description provided for @tutorialPickEquals.
-  ///
-  /// In pt, this message translates to:
-  /// **'Escolha o =.'**
-  String get tutorialPickEquals;
 
   /// No description provided for @tutorialVerify.
   ///
@@ -886,12 +818,6 @@ abstract class AppLocalizations {
   /// **'NÃO, PULAR'**
   String get skipNo;
 
-  /// No description provided for @seeSolution.
-  ///
-  /// In pt, this message translates to:
-  /// **'Ver uma solução'**
-  String get seeSolution;
-
   /// Ação curta no lugar de Pular quando o tempo acaba: ver uma solução.
   ///
   /// In pt, this message translates to:
@@ -903,12 +829,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'VERIFICAR'**
   String get verify;
-
-  /// No description provided for @linksLeft.
-  ///
-  /// In pt, this message translates to:
-  /// **'{count, plural, =1{FALTA 1 LIGAÇÃO} other{FALTAM {count} LIGAÇÕES}}'**
-  String linksLeft(int count);
 
   /// No description provided for @fixError.
   ///
@@ -949,7 +869,7 @@ abstract class AppLocalizations {
   /// No description provided for @pausedBody.
   ///
   /// In pt, this message translates to:
-  /// **'A árvore fica escondida durante a pausa.'**
+  /// **'A conta fica escondida durante a pausa.'**
   String get pausedBody;
 
   /// No description provided for @resume.
@@ -964,41 +884,11 @@ abstract class AppLocalizations {
   /// **'tempo esgotado'**
   String get timeUp;
 
-  /// No description provided for @leftSide.
-  ///
-  /// In pt, this message translates to:
-  /// **'esquerda {value}'**
-  String leftSide(String value);
-
-  /// No description provided for @rightSide.
-  ///
-  /// In pt, this message translates to:
-  /// **'direita {value}'**
-  String rightSide(String value);
-
-  /// No description provided for @equalityTrue.
-  ///
-  /// In pt, this message translates to:
-  /// **'igualdade verdadeira'**
-  String get equalityTrue;
-
-  /// No description provided for @equalityFalse.
-  ///
-  /// In pt, this message translates to:
-  /// **'igualdade falsa'**
-  String get equalityFalse;
-
   /// No description provided for @loadingNumber.
   ///
   /// In pt, this message translates to:
   /// **'SORTEANDO UM NÚMERO…'**
   String get loadingNumber;
-
-  /// No description provided for @allSolved.
-  ///
-  /// In pt, this message translates to:
-  /// **'Você já resolveu todos os números deste nível!'**
-  String get allSolved;
 
   /// No description provided for @allSolvedCatalog.
   ///
@@ -1023,18 +913,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'NOVA PARTIDA'**
   String get newGame;
-
-  /// No description provided for @treeTitleDesktop.
-  ///
-  /// In pt, this message translates to:
-  /// **'ÁRVORE DA EXPRESSÃO · clique num nó · Tab alterna'**
-  String get treeTitleDesktop;
-
-  /// No description provided for @formula.
-  ///
-  /// In pt, this message translates to:
-  /// **'FÓRMULA'**
-  String get formula;
 
   /// No description provided for @infoNumber.
   ///
@@ -1081,7 +959,7 @@ abstract class AppLocalizations {
   /// No description provided for @errDivisionByZeroBody.
   ///
   /// In pt, this message translates to:
-  /// **'Não dá para dividir por zero. Troque o nó destacado.'**
+  /// **'Não dá para dividir por zero. Troque o sinal destacado.'**
   String get errDivisionByZeroBody;
 
   /// No description provided for @errNonIntegerDivision.
@@ -1093,7 +971,7 @@ abstract class AppLocalizations {
   /// No description provided for @errNonIntegerDivisionBody.
   ///
   /// In pt, this message translates to:
-  /// **'No nível {level}, toda divisão precisa ter resultado inteiro. Troque o nó destacado ou mude a estrutura.'**
+  /// **'No nível {level}, toda divisão precisa ter resultado inteiro. Troque o sinal destacado ou mude os parênteses.'**
   String errNonIntegerDivisionBody(String level);
 
   /// No description provided for @errFactorialDomain.
@@ -1165,7 +1043,7 @@ abstract class AppLocalizations {
   /// No description provided for @errTooLargeBody.
   ///
   /// In pt, this message translates to:
-  /// **'O resultado passou do limite. Tente outra estrutura.'**
+  /// **'O resultado passou do limite. Tente outra conta.'**
   String get errTooLargeBody;
 
   /// No description provided for @errNotAllowed.
@@ -1546,12 +1424,6 @@ abstract class AppLocalizations {
   /// **'JOGO'**
   String get settingsGame;
 
-  /// No description provided for @settingsAbout.
-  ///
-  /// In pt, this message translates to:
-  /// **'SOBRE'**
-  String get settingsAbout;
-
   /// No description provided for @settingsLiveValues.
   ///
   /// In pt, this message translates to:
@@ -1561,7 +1433,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsLiveValuesHint.
   ///
   /// In pt, this message translates to:
-  /// **'Mostra quanto vale cada ramo e cada lado do = enquanto você monta.'**
+  /// **'Mostra quanto vale cada lado do = enquanto você monta.'**
   String get settingsLiveValuesHint;
 
   /// No description provided for @settingsHaptics.
@@ -1579,7 +1451,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsReduceMotionHint.
   ///
   /// In pt, this message translates to:
-  /// **'Desliga as animações da árvore, da comemoração e das dicas.'**
+  /// **'Desliga as animações dos sinais, da comemoração e das dicas.'**
   String get settingsReduceMotionHint;
 
   /// No description provided for @settingsHints.
@@ -1648,17 +1520,23 @@ abstract class AppLocalizations {
   /// **'IDIOMA'**
   String get languageSection;
 
-  /// No description provided for @account.
-  ///
-  /// In pt, this message translates to:
-  /// **'CONTA'**
-  String get account;
-
   /// No description provided for @signOut.
   ///
   /// In pt, this message translates to:
   /// **'Sair'**
   String get signOut;
+
+  /// No description provided for @accountTooltip.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sua conta'**
+  String get accountTooltip;
+
+  /// No description provided for @accountProfile.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver perfil'**
+  String get accountProfile;
 
   /// No description provided for @settingsReset.
   ///
@@ -1846,12 +1724,6 @@ abstract class AppLocalizations {
   /// **'{v, select, none{nada} cheeks{bochechas} bowTie{gravata} tie{gravata longa} medal{medalha} other{–}}'**
   String avatarAcc(String v);
 
-  /// No description provided for @helpTitle.
-  ///
-  /// In pt, this message translates to:
-  /// **'COMO JOGAR'**
-  String get helpTitle;
-
   /// No description provided for @helpPageTitle.
   ///
   /// In pt, this message translates to:
@@ -1885,7 +1757,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpExampleCaption.
   ///
   /// In pt, this message translates to:
-  /// **'1236 → 1 × 2 × 3 = 6. Cada ligação sobe um andar na árvore.'**
+  /// **'Com a placa 1236 dá para fazer 1 × 2 × 3 = 6.'**
   String get helpExampleCaption;
 
   /// No description provided for @helpKeys.
@@ -1897,20 +1769,14 @@ abstract class AppLocalizations {
   /// No description provided for @helpKeysList.
   ///
   /// In pt, this message translates to:
-  /// **'Enter verificar · Esc pular · Tab seleção · Ctrl+Z desfazer · ⌫ remover · H dica\n+ − * / ^ = ( ) operadores · ! fatorial · r √ · c ∛ · a |x| · n −x · f ⌊x⌋ · F ⌈x⌉'**
-  String get helpKeysList;
+  /// **'Enter verificar · Esc pular · ← → mover o cursor · Ctrl+Z desfazer · ⌫ apagar · H dica\n+ − * / ^ = sinais · ( ) parênteses · | módulo · [ ] piso · {lb} {rb} teto · ! fatorial · r √ · c ∛ · n −x'**
+  String helpKeysList(String lb, String rb);
 
   /// No description provided for @helpOperatorsIntro.
   ///
   /// In pt, this message translates to:
-  /// **'Os binários (+ − × ÷ xʸ) ligam dois blocos num vão. Os outros agem sobre um trecho: toque num número ou ramo e escolha.'**
+  /// **'Os sinais + − × ÷ xʸ ficam entre dois números. √, ∛ e −x vão antes de um número ou de um parêntese, e o ! vai depois.'**
   String get helpOperatorsIntro;
-
-  /// No description provided for @helpPrecedence.
-  ///
-  /// In pt, this message translates to:
-  /// **'A conta segue a ordem usual: primeiro xʸ, depois × e ÷, e por último + e −. Um sinal como √, ! ou −x vale só para o número ou ramo em que foi colocado. Para fazer uma parte antes, toque no ramo e use ( ) antes de ligá-lo ao resto.'**
-  String get helpPrecedence;
 
   /// No description provided for @opAdd.
   ///
@@ -2041,13 +1907,13 @@ abstract class AppLocalizations {
   /// No description provided for @lessonStepLink.
   ///
   /// In pt, this message translates to:
-  /// **'Ligamos o {a} e o {b} com {op} ({name}).'**
+  /// **'Colocamos {op} ({name}) entre o {a} e o {b}.'**
   String lessonStepLink(int a, int b, String op, String name);
 
   /// No description provided for @lessonStepUnary.
   ///
   /// In pt, this message translates to:
-  /// **'Aplicamos {op} ({name}) sobre o trecho.'**
+  /// **'Colocamos {op} ({name}).'**
   String lessonStepUnary(String op, String name);
 
   /// No description provided for @lessonStepEquals.
@@ -2071,20 +1937,14 @@ abstract class AppLocalizations {
   /// No description provided for @help3.
   ///
   /// In pt, this message translates to:
-  /// **'Toque num vão (ou arraste um sinal até ele) para ligar dois blocos com + − × ÷ xʸ. Toque num nó para trocar o operador ou aplicar √, !, |x| e outros sobre aquele trecho; ( ) agrupa o trecho. Arraste um sinal ou o = para outro vão para movê-lo; arraste para fora da árvore, ou use ⌫, para tirá-lo.'**
+  /// **'Arraste um sinal até o espaço entre dois números, ou toque no espaço e depois no sinal. Parênteses e os outros pares entram em duas partes, uma para abrir e outra para fechar. Para mudar um sinal de lugar, arraste-o; para tirar, arraste-o para fora da conta ou toque nele e no ✕.'**
   String get help3;
 
   /// No description provided for @help4.
   ///
   /// In pt, this message translates to:
-  /// **'Abra o LATEX ▾ ao lado da fórmula para vê-la em LaTeX e copiar o código. Verificar confere se os dois lados são iguais. Pular pergunta se você quer ver uma solução; se não quiser, o número volta outro dia.'**
+  /// **'A conta aparece em LaTeX logo abaixo, e o botão Copiar leva o código. Verificar confere se os dois lados são iguais. Pular pergunta se você quer ver uma solução; se não quiser, o número volta outro dia.'**
   String get help4;
-
-  /// No description provided for @helpEasyOps.
-  ///
-  /// In pt, this message translates to:
-  /// **'todos, inclusive ⌊x⌋ ⌈x⌉'**
-  String get helpEasyOps;
 
   /// No description provided for @helpFraction.
   ///
@@ -2143,7 +2003,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpScoringHints.
   ///
   /// In pt, this message translates to:
-  /// **'Dicas: a 1ª mostra onde vai o = (fica com 2/3 dos pontos), a 2ª uma primeira ligação (1/3), a 3ª revela a solução (0 pontos; o número volta ao sorteio).'**
+  /// **'Dicas: a 1ª mostra onde vai o = (fica com 2/3 dos pontos), a 2ª mostra um sinal e onde ele vai (1/3), a 3ª revela a solução (0 pontos; o número volta ao sorteio).'**
   String get helpScoringHints;
 
   /// No description provided for @helpScoringBlind.
@@ -2173,7 +2033,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpScoringPause.
   ///
   /// In pt, this message translates to:
-  /// **'Você tem uma pausa de {seconds}s por número; durante a pausa o relógio para e a árvore fica escondida.'**
+  /// **'Você tem uma pausa de {seconds}s por número; durante a pausa o relógio para e a conta fica escondida.'**
   String helpScoringPause(int seconds);
 
   /// No description provided for @helpGotIt.
@@ -2415,18 +2275,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'sem {op}'**
   String ruleShortForbid(String op);
-
-  /// No description provided for @ruleShortRequire.
-  ///
-  /// In pt, this message translates to:
-  /// **'use {op}'**
-  String ruleShortRequire(String op);
-
-  /// No description provided for @ruleShortEquals.
-  ///
-  /// In pt, this message translates to:
-  /// **'= entre {a} e {b}'**
-  String ruleShortEquals(int a, int b);
 
   /// No description provided for @ruleBroken.
   ///
@@ -2769,6 +2617,156 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Mandamos para {email} um link para você criar uma senha nova.'**
   String accountResetSent(String email);
+
+  /// No description provided for @slotBetween.
+  ///
+  /// In pt, this message translates to:
+  /// **'espaço entre {a} e {b}'**
+  String slotBetween(int a, int b);
+
+  /// No description provided for @slotStart.
+  ///
+  /// In pt, this message translates to:
+  /// **'espaço antes do {a}'**
+  String slotStart(int a);
+
+  /// No description provided for @slotEnd.
+  ///
+  /// In pt, this message translates to:
+  /// **'espaço depois do {a}'**
+  String slotEnd(int a);
+
+  /// No description provided for @verifyMissingSign.
+  ///
+  /// In pt, this message translates to:
+  /// **'FALTA UM SINAL'**
+  String get verifyMissingSign;
+
+  /// No description provided for @verifyUnclosed.
+  ///
+  /// In pt, this message translates to:
+  /// **'FALTA FECHAR {sign}'**
+  String verifyUnclosed(String sign);
+
+  /// No description provided for @verifyStray.
+  ///
+  /// In pt, this message translates to:
+  /// **'SOBROU UM {sign}'**
+  String verifyStray(String sign);
+
+  /// No description provided for @verifyMissingEquals.
+  ///
+  /// In pt, this message translates to:
+  /// **'FALTA O ='**
+  String get verifyMissingEquals;
+
+  /// No description provided for @paletteOps.
+  ///
+  /// In pt, this message translates to:
+  /// **'OPERAÇÕES'**
+  String get paletteOps;
+
+  /// No description provided for @paletteFunctions.
+  ///
+  /// In pt, this message translates to:
+  /// **'FUNÇÕES'**
+  String get paletteFunctions;
+
+  /// No description provided for @paletteBrackets.
+  ///
+  /// In pt, this message translates to:
+  /// **'ABRIR E FECHAR'**
+  String get paletteBrackets;
+
+  /// No description provided for @tipOpenParen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abre parêntese'**
+  String get tipOpenParen;
+
+  /// No description provided for @tipCloseParen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fecha parêntese'**
+  String get tipCloseParen;
+
+  /// No description provided for @tipOpen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abre · {name}'**
+  String tipOpen(String name);
+
+  /// No description provided for @tipClose.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fecha · {name}'**
+  String tipClose(String name);
+
+  /// No description provided for @paletteCarryHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'toque num espaço da conta'**
+  String get paletteCarryHint;
+
+  /// No description provided for @paletteSlotHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'escolha um sinal'**
+  String get paletteSlotHint;
+
+  /// No description provided for @paletteSignHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'escolha outro sinal para trocar'**
+  String get paletteSignHint;
+
+  /// No description provided for @treeTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'ÁRVORE'**
+  String get treeTitle;
+
+  /// No description provided for @showTree.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver a árvore'**
+  String get showTree;
+
+  /// No description provided for @dropNowhere.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esse sinal não cabe aí.'**
+  String get dropNowhere;
+
+  /// No description provided for @tutorialTapSlot.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agora toque no espaço entre o {a} e o {b}.'**
+  String tutorialTapSlot(int a, int b);
+
+  /// No description provided for @teamNames.
+  ///
+  /// In pt, this message translates to:
+  /// **'{first} e {second}'**
+  String teamNames(String first, String second);
+
+  /// No description provided for @hintLinkGrouped.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entre o {a} e o {b} vai {op}, com essa parte entre parênteses.'**
+  String hintLinkGrouped(int a, int b, String op);
+
+  /// No description provided for @settingsAbout.
+  ///
+  /// In pt, this message translates to:
+  /// **'SOBRE'**
+  String get settingsAbout;
+
+  /// No description provided for @helpPrecedence.
+  ///
+  /// In pt, this message translates to:
+  /// **'A conta segue a ordem usual: primeiro xʸ, depois × e ÷, e por último + e −. Para fazer uma parte antes, ponha essa parte entre parênteses.'**
+  String get helpPrecedence;
 }
 
 class _AppLocalizationsDelegate
@@ -2781,8 +2779,31 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'es', 'pt'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>[
+    'ar',
+    'bn',
+    'de',
+    'en',
+    'es',
+    'fil',
+    'fr',
+    'hi',
+    'id',
+    'it',
+    'ja',
+    'jv',
+    'ko',
+    'ml',
+    'pl',
+    'pnb',
+    'pt',
+    'ru',
+    'ta',
+    'tr',
+    'ur',
+    'vi',
+    'zh',
+  ].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -2791,12 +2812,52 @@ class _AppLocalizationsDelegate
 AppLocalizations lookupAppLocalizations(Locale locale) {
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'ar':
+      return AppLocalizationsAr();
+    case 'bn':
+      return AppLocalizationsBn();
+    case 'de':
+      return AppLocalizationsDe();
     case 'en':
       return AppLocalizationsEn();
     case 'es':
       return AppLocalizationsEs();
+    case 'fil':
+      return AppLocalizationsFil();
+    case 'fr':
+      return AppLocalizationsFr();
+    case 'hi':
+      return AppLocalizationsHi();
+    case 'id':
+      return AppLocalizationsId();
+    case 'it':
+      return AppLocalizationsIt();
+    case 'ja':
+      return AppLocalizationsJa();
+    case 'jv':
+      return AppLocalizationsJv();
+    case 'ko':
+      return AppLocalizationsKo();
+    case 'ml':
+      return AppLocalizationsMl();
+    case 'pl':
+      return AppLocalizationsPl();
+    case 'pnb':
+      return AppLocalizationsPnb();
     case 'pt':
       return AppLocalizationsPt();
+    case 'ru':
+      return AppLocalizationsRu();
+    case 'ta':
+      return AppLocalizationsTa();
+    case 'tr':
+      return AppLocalizationsTr();
+    case 'ur':
+      return AppLocalizationsUr();
+    case 'vi':
+      return AppLocalizationsVi();
+    case 'zh':
+      return AppLocalizationsZh();
   }
 
   throw FlutterError(

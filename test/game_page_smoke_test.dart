@@ -6,6 +6,7 @@ import 'package:emplake/features/achievements/achievements.dart';
 import 'package:emplake/features/game/application/game_controller.dart';
 import 'package:emplake/features/game/domain/expr.dart';
 import 'package:emplake/features/game/domain/level.dart';
+import 'package:emplake/features/game/domain/strip.dart';
 import 'package:emplake/features/game/presentation/coach_overlay.dart';
 import 'package:emplake/features/game/presentation/game_page.dart';
 import 'package:emplake/features/help/help_page.dart';
@@ -129,19 +130,19 @@ void main() {
       return container;
     }
 
-    testWidgets('the first game shows the tutorial and it follows the board', (tester) async {
+    testWidgets('the first game shows the tutorial and it follows the strip', (tester) async {
       final container = await pumpGame(tester);
       expect(find.byType(CoachOverlay), findsOneWidget);
-      expect(find.textContaining('Toque no vão entre o 1 e o 2'), findsOneWidget);
+      expect(find.textContaining('Arraste o × até o espaço entre o 1 e o 2'), findsOneWidget);
 
       final c = container.read(gameControllerProvider.notifier);
-      c.selectGap(0);
+      c.pick(const Tok.binary(BinOp.mul));
       await tester.pump(const Duration(milliseconds: 100));
-      expect(find.textContaining('escolha ×'), findsOneWidget);
+      expect(find.textContaining('Agora toque no espaço entre o 1 e o 2'), findsOneWidget);
 
-      c.applyBinary(BinOp.mul);
+      c.tapSlot(1);
       await tester.pump(const Duration(milliseconds: 600));
-      expect(find.textContaining('A árvore cresceu'), findsOneWidget);
+      expect(find.textContaining('Agora mais um ×'), findsOneWidget);
 
       await tester.tap(find.text('PULAR TUTORIAL'));
       await tester.pump(const Duration(milliseconds: 100));
@@ -180,18 +181,18 @@ void main() {
           expect(balloon.top >= 0 && balloon.bottom <= screen.height, isTrue, reason: '$step: off screen');
         }
 
-        await expectClear('tap first gap');
-        c.selectGap(0);
-        await expectClear('pick × (1st)');
-        c.applyBinary(BinOp.mul);
-        await expectClear('link the 3');
-        c.selectGap(0);
-        await expectClear('pick × (2nd)');
-        c.applyBinary(BinOp.mul);
-        await expectClear('equals gap');
-        c.selectGap(0);
-        await expectClear('pick =');
-        c.placeEquals();
+        await expectClear('drag the first ×');
+        c.pick(const Tok.binary(BinOp.mul));
+        await expectClear('tap the first space');
+        c.tapSlot(1);
+        await expectClear('second ×');
+        c.pick(const Tok.binary(BinOp.mul));
+        await expectClear('tap the second space');
+        c.tapSlot(3);
+        await expectClear('equals');
+        c.pick(const Tok.equals());
+        await expectClear('tap the last space');
+        c.tapSlot(5);
         await expectClear('verify');
         await tester.pumpWidget(const SizedBox());
         container.dispose();

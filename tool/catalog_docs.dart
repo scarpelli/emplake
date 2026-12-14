@@ -26,7 +26,7 @@ const _generatedNote =
 
 String opLabel(Enum op) => switch (op) {
   BinOp() => op.label,
-  UnOp() => op.label,
+  UnOp() => op.label.replaceAll('\u200E', ''),
   _ => op.name,
 };
 

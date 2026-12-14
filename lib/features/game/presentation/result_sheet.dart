@@ -105,7 +105,7 @@ class ResultSheet extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 16),
-            FormulaPanel(tokens: linearTokens(state.board), latex: latexOf(state.board), compact: true),
+            FormulaPanel(latex: latexOf(state.board), compact: true),
             if (stars != null && !revealed) ...[
               const SizedBox(height: 16),
               Semantics(
@@ -206,12 +206,7 @@ class _RunSheet extends StatelessWidget {
     final climbed = solved && run.inStep == 0 && run.step > 0;
 
     final (IconData icon, Color color, String title, String detail) = run.over
-        ? (
-            Icons.flag_outlined,
-            bp.accent,
-            clock ? l.runOverClock : l.runOverLives,
-            l.runScoreSolved(run.solved),
-          )
+        ? (Icons.flag_outlined, bp.accent, clock ? l.runOverClock : l.runOverLives, l.runScoreSolved(run.solved))
         : solved
         ? (
             Icons.check,
@@ -284,7 +279,7 @@ class _RunSheet extends StatelessWidget {
             if (!solved) ...[
               const SizedBox(height: 12),
               if (run.over) Text(l.runLastSolution, style: t.bodySmall?.copyWith(color: bp.muted)),
-              FormulaPanel(tokens: linearTokens(state.board), latex: latexOf(state.board), compact: true),
+              FormulaPanel(latex: latexOf(state.board), compact: true),
             ],
             const SizedBox(height: 14),
             Row(

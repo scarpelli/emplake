@@ -35,7 +35,31 @@ enum AppFont {
   };
 }
 
-const supportedLocales = [Locale('pt'), Locale('en'), Locale('es')];
+const supportedLocales = [
+  Locale('ar'),
+  Locale('bn'),
+  Locale('zh'),
+  Locale('de'),
+  Locale('en'),
+  Locale('fil'),
+  Locale('fr'),
+  Locale('hi'),
+  Locale('id'),
+  Locale('it'),
+  Locale('jv'),
+  Locale('ja'),
+  Locale('ko'),
+  Locale('ml'),
+  Locale('pnb'),
+  Locale('pl'),
+  Locale('pt'),
+  Locale('ru'),
+  Locale('es'),
+  Locale('ta'),
+  Locale('tr'),
+  Locale('ur'),
+  Locale('vi'),
+];
 
 @immutable
 class AppSettings {

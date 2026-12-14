@@ -15,7 +15,7 @@ enum BinOp {
 }
 
 enum UnOp {
-  neg('−x', '−'),
+  neg('\u200E−x', '−'),
   sqrt('√', '√'),
   cbrt('∛', '∛'),
   fact('!', '!'),

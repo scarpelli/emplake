@@ -75,7 +75,7 @@ Os operadores são + − × ÷ xʸ e −x √ ∛ ! |x| ⌊x⌋ ⌈x⌉. A divis
 
 - **Dificuldade:** ★☆☆ (1)
 - **Solução:** `5 = 4 + 3 ÷ 3` → cada lado vale **5**
-- **LaTeX:** `5 = 4+\frac{3}{3}`
+- **LaTeX:** `5 = 4+3 / 3`
 - **Código:** `=(5,+(4,/(3,3)))`
 - **Operadores:** + ÷ · 6 nós (6 nós indicam só dois binários além do =) · "=" depois do 1º dígito
 - **Trivial (×0):** não · **Placa do dia:** não
@@ -112,7 +112,7 @@ Os operadores são + − × ÷ xʸ e −x √ ∛ ! |x| ⌊x⌋ ⌈x⌉. A divis
 
 - **Dificuldade:** ★☆☆ (1)
 - **Solução:** `5 ÷ 5 + 1 = 2` → cada lado vale **2**
-- **LaTeX:** `\frac{5}{5}+1 = 2`
+- **LaTeX:** `5 / 5+1 = 2`
 - **Código:** `=(+(/(5,5),1),2)`
 - **Operadores:** + ÷ · 6 nós (6 nós indicam só dois binários além do =) · "=" depois do 3º dígito
 - **Trivial (×0):** não · **Placa do dia:** não
@@ -150,7 +150,7 @@ Os operadores são + − × ÷ xʸ e −x √ ∛ ! |x| ⌊x⌋ ⌈x⌉. A divis
 
 - **Dificuldade:** ★☆☆ (1)
 - **Solução:** `6 = 4 ÷ 4 + 5` → cada lado vale **6**
-- **LaTeX:** `6 = \frac{4}{4}+5`
+- **LaTeX:** `6 = 4 / 4+5`
 - **Código:** `=(6,+(/(4,4),5))`
 - **Operadores:** + ÷ · 6 nós (6 nós indicam só dois binários além do =) · "=" depois do 1º dígito
 - **Trivial (×0):** não · **Placa do dia:** não
@@ -280,7 +280,7 @@ Os operadores são + − × ÷ xʸ e −x √ ∛ ! |x| ⌊x⌋ ⌈x⌉. A divis
 
 - **Dificuldade:** ★☆☆ (1)
 - **Solução:** `8 = 9 − 7 ÷ 7` → cada lado vale **8**
-- **LaTeX:** `8 = 9-\frac{7}{7}`
+- **LaTeX:** `8 = 9-7 / 7`
 - **Código:** `=(8,-(9,/(7,7)))`
 - **Operadores:** − ÷ · 6 nós (6 nós indicam só dois binários além do =) · "=" depois do 1º dígito
 - **Trivial (×0):** não · **Placa do dia:** não
@@ -306,7 +306,7 @@ Os operadores são + − × ÷ xʸ e −x √ ∛ ! |x| ⌊x⌋ ⌈x⌉. A divis
 
 - **Dificuldade:** ★☆☆ (1)
 - **Solução:** `5 × 3 ÷ √9 = 5` → cada lado vale **5**
-- **LaTeX:** `\frac{5 \times 3}{\sqrt{9}} = 5`
+- **LaTeX:** `5 \times 3 / \sqrt{9} = 5`
 - **Código:** `=(*(5,/(3,s(9))),5)`
 - **Operadores:** × ÷ √ · 7 nós (6 nós indicam só dois binários além do =) · "=" depois do 3º dígito
 - **Trivial (×0):** não · **Placa do dia:** não
@@ -384,7 +384,7 @@ Os operadores são + − × ÷ xʸ e −x √ ∛ ! |x| ⌊x⌋ ⌈x⌉. A divis
 
 - **Dificuldade:** ★★☆ (2)
 - **Solução:** `√9 = 2 + 5 ÷ 5` → cada lado vale **3**
-- **LaTeX:** `\sqrt{9} = 2+\frac{5}{5}`
+- **LaTeX:** `\sqrt{9} = 2+5 / 5`
 - **Código:** `=(s(9),+(2,/(5,5)))`
 - **Operadores:** + ÷ √ · 7 nós (6 nós indicam só dois binários além do =) · "=" depois do 1º dígito
 - **Trivial (×0):** não · **Placa do dia:** pode sair
@@ -514,7 +514,7 @@ Os operadores são + − × ÷ xʸ e −x √ ∛ ! |x| ⌊x⌋ ⌈x⌉. A divis
 
 - **Dificuldade:** ★★★ (3)
 - **Solução:** `(6 ÷ 2)! = 6 × 1` → cada lado vale **6**
-- **LaTeX:** `\left(\frac{6}{2}\right)! = 6 \times 1`
+- **LaTeX:** `\left(6 / 2\right)! = 6 \times 1`
 - **Código:** `=(!(/(6,2)),*(6,1))`
 - **Operadores:** × ÷ ! · 7 nós (6 nós indicam só dois binários além do =) · "=" depois do 2º dígito
 - **Trivial (×0):** não · **Placa do dia:** não
@@ -527,7 +527,7 @@ Os operadores são + − × ÷ xʸ e −x √ ∛ ! |x| ⌊x⌋ ⌈x⌉. A divis
 
 - **Dificuldade:** ★★★ (3)
 - **Solução:** `5! ÷ 8 = 8 + 7` → cada lado vale **15**
-- **LaTeX:** `\frac{5!}{8} = 8+7`
+- **LaTeX:** `5! / 8 = 8+7`
 - **Código:** `=(/(!(5),8),+(8,7))`
 - **Operadores:** + ÷ ! · 7 nós (6 nós indicam só dois binários além do =) · "=" depois do 2º dígito
 - **Trivial (×0):** não · **Placa do dia:** não
@@ -540,7 +540,7 @@ Os operadores são + − × ÷ xʸ e −x √ ∛ ! |x| ⌊x⌋ ⌈x⌉. A divis
 
 - **Dificuldade:** ★★★ (3)
 - **Solução:** `2 = 8 ÷ (6 − ∛8)` → cada lado vale **2**
-- **LaTeX:** `2 = \frac{8}{6-\sqrt[3]{8}}`
+- **LaTeX:** `2 = 8 / \left(6-\sqrt[3]{8}\right)`
 - **Código:** `=(2,/(8,-(6,c(8))))`
 - **Operadores:** − ÷ ∛ · 7 nós (6 nós indicam só dois binários além do =) · "=" depois do 1º dígito
 - **Trivial (×0):** não · **Placa do dia:** não

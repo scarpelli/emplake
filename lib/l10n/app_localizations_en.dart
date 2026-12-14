@@ -19,9 +19,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get soundOff => 'Sound off';
 
   @override
-  String get soundOffShort => 'sound off';
-
-  @override
   String get navHome => 'Home';
 
   @override
@@ -71,14 +68,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loginCredit => 'Game conceived by Prof. Walter A. Carnielli';
-
-  @override
-  String teamNames(String first, String second) {
-    return '$first and $second';
-  }
-
-  @override
-  String get language => 'Language';
 
   @override
   String get loginOr => 'OR';
@@ -228,11 +217,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String streakShort(int count) {
-    return '🔥 $count';
-  }
-
-  @override
   String get comingSoon => 'COMING SOON';
 
   @override
@@ -347,53 +331,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get treeGrowsHint => 'the tree grows upward\nas you link the numbers';
-
-  @override
   String get hintStart =>
-      'Tap between two numbers and pick an operator, or drag the sign onto the gap. The = goes in the same way, only once. Drag a sign to another gap to move it, or off the tree to remove it.';
-
-  @override
-  String get paletteBetween => 'BETWEEN NUMBERS';
-
-  @override
-  String get paletteOver => 'ON A SEGMENT';
-
-  @override
-  String get paletteTapGap => 'tap a gap or a sign';
-
-  @override
-  String get paletteTapNode => 'tap a number or branch';
-
-  @override
-  String get paletteGapSelected => 'gap selected';
-
-  @override
-  String paletteNodeSelected(String node) {
-    return 'selected node: $node';
-  }
-
-  @override
-  String paletteCarryingOver(String sign) {
-    return 'carrying $sign: tap a number or branch';
-  }
-
-  @override
-  String get dropOverOnGap =>
-      'This sign goes on a number or a branch, not between two numbers.';
-
-  @override
-  String get dropBetweenOnNode =>
-      'This sign goes between two numbers, in one of the dashed gaps.';
-
-  @override
-  String paletteCarrying(String sign) {
-    return 'carrying $sign: tap a gap';
-  }
+      'Drag a sign into the space between two numbers, or tap the space and pick the sign. To remove a sign, drag it off the equation.';
 
   @override
   String gapLabel(int n) {
-    return 'gap $n';
+    return 'space $n';
   }
 
   @override
@@ -411,12 +354,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String hintLink(int a, int b, String op) {
-    return 'Start by linking $a and $b with $op.';
-  }
-
-  @override
-  String hintLinkGrouped(int a, int b, String op) {
-    return 'Start by linking $a and $b with $op, and put ( ) on that branch.';
+    return 'Put $op between $a and $b.';
   }
 
   @override
@@ -441,23 +379,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String tutorialTapGap(int a, int b) {
-    return 'Tap the gap between $a and $b (the dashed square).';
+    return 'Drag × to the space between $a and $b.';
   }
 
   @override
-  String get tutorialPickTimes =>
-      'Now pick × to link them. You can also drag the sign onto the gap.';
-
-  @override
-  String get tutorialLinkThree =>
-      'The tree grew! Link the result with 3: tap the next gap.';
+  String get tutorialLinkThree => 'Now one more × between 2 and 3.';
 
   @override
   String get tutorialEqualsGap =>
-      '1 × 2 × 3 is 6. Tap the last gap to place the =.';
-
-  @override
-  String get tutorialPickEquals => 'Pick =.';
+      '1 × 2 × 3 makes 6. Take the = to the space between 3 and 6.';
 
   @override
   String get tutorialVerify => '6 = 6! Tap Check to confirm.';
@@ -513,24 +443,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get skipNo => 'NO, JUST SKIP';
 
   @override
-  String get seeSolution => 'See a solution';
-
-  @override
   String get seeSolutionShort => 'SOLUTION';
 
   @override
   String get verify => 'CHECK';
-
-  @override
-  String linksLeft(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count LINKS LEFT',
-      one: '1 LINK LEFT',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get fixError => 'FIX THE ERROR';
@@ -551,7 +467,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pausedTitle => 'PAUSED';
 
   @override
-  String get pausedBody => 'The tree is hidden while paused.';
+  String get pausedBody => 'The equation is hidden while paused.';
 
   @override
   String get resume => 'Resume';
@@ -560,26 +476,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timeUp => 'time is up';
 
   @override
-  String leftSide(String value) {
-    return 'left $value';
-  }
-
-  @override
-  String rightSide(String value) {
-    return 'right $value';
-  }
-
-  @override
-  String get equalityTrue => 'true equation';
-
-  @override
-  String get equalityFalse => 'false equation';
-
-  @override
   String get loadingNumber => 'DRAWING A NUMBER…';
-
-  @override
-  String get allSolved => 'You have solved every number on this level!';
 
   @override
   String get allSolvedCatalog =>
@@ -594,12 +491,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get newGame => 'NEW GAME';
-
-  @override
-  String get treeTitleDesktop => 'EXPRESSION TREE · click a node · Tab cycles';
-
-  @override
-  String get formula => 'FORMULA';
 
   @override
   String get infoNumber => 'NUMBER';
@@ -626,7 +517,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errDivisionByZeroBody =>
-      'You cannot divide by zero. Change the highlighted node.';
+      'You cannot divide by zero. Change the highlighted sign.';
 
   @override
   String errNonIntegerDivision(String a, String b, String result) {
@@ -635,7 +526,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String errNonIntegerDivisionBody(String level) {
-    return 'On the $level level every division must give an integer. Change the highlighted node or the structure.';
+    return 'On the $level level every division must give a whole number. Change the highlighted sign or the parentheses.';
   }
 
   @override
@@ -677,7 +568,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errTooLargeBody =>
-      'The result went past the limit. Try another structure.';
+      'The result went past the limit. Try another equation.';
 
   @override
   String get errNotAllowed => 'OPERATOR NOT IN THIS LEVEL';
@@ -894,14 +785,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsGame => 'GAME';
 
   @override
-  String get settingsAbout => 'ABOUT';
-
-  @override
   String get settingsLiveValues => 'Live values';
 
   @override
   String get settingsLiveValuesHint =>
-      'Shows the value of each branch and of each side of = while you build.';
+      'Shows the value of each side of = while you build.';
 
   @override
   String get settingsHaptics => 'Vibration';
@@ -911,7 +799,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsReduceMotionHint =>
-      'Turns off the tree, celebration and hint animations.';
+      'Turns off the sign, celebration and hint animations.';
 
   @override
   String get settingsHints => 'First-game tutorial';
@@ -948,10 +836,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageSection => 'LANGUAGE';
 
   @override
-  String get account => 'ACCOUNT';
+  String get signOut => 'Sign out';
 
   @override
-  String get signOut => 'Sign out';
+  String get accountTooltip => 'Your account';
+
+  @override
+  String get accountProfile => 'View profile';
 
   @override
   String get settingsReset => 'RESTORE DEFAULTS';
@@ -1116,9 +1007,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get helpTitle => 'HOW TO PLAY';
-
-  @override
   String get helpPageTitle => 'How to play';
 
   @override
@@ -1135,22 +1023,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpExampleCaption =>
-      '1236 → 1 × 2 × 3 = 6. Each link adds a floor to the tree.';
+      'With plate 1236 you can make 1 × 2 × 3 = 6.';
 
   @override
   String get helpKeys => 'KEYBOARD';
 
   @override
-  String get helpKeysList =>
-      'Enter check · Esc skip · Tab selection · Ctrl+Z undo · ⌫ remove · H hint\n+ − * / ^ = ( ) operators · ! factorial · r √ · c ∛ · a |x| · n −x · f ⌊x⌋ · F ⌈x⌉';
+  String helpKeysList(String lb, String rb) {
+    return 'Enter check · Esc skip · ← → move the cursor · Ctrl+Z undo · ⌫ delete · H hint\n+ − * / ^ = signs · ( ) parentheses · | absolute value · [ ] floor · $lb $rb ceiling · ! factorial · r √ · c ∛ · n −x';
+  }
 
   @override
   String get helpOperatorsIntro =>
-      'Binary operators (+ − × ÷ xʸ) link two blocks at a gap. The others act on a segment: tap a number or branch and pick one.';
-
-  @override
-  String get helpPrecedence =>
-      'The math follows the usual order: xʸ first, then × and ÷, and + and − last. A sign like √, ! or −x applies only to the number or branch it was placed on. To work out a part first, tap its branch and use ( ) before linking it to the rest.';
+      '+ − × ÷ xʸ go between two numbers. √, ∛ and −x go before a number or an opening bracket, and ! goes after.';
 
   @override
   String get opAdd => 'Addition';
@@ -1222,12 +1107,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String lessonStepLink(int a, int b, String op, String name) {
-    return 'We link $a and $b with $op ($name).';
+    return 'We put $op ($name) between $a and $b.';
   }
 
   @override
   String lessonStepUnary(String op, String name) {
-    return 'We apply $op ($name) to the segment.';
+    return 'We add $op ($name).';
   }
 
   @override
@@ -1245,14 +1130,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get help3 =>
-      'Tap a gap (or drag a sign onto it) to link two blocks with + − × ÷ xʸ. Tap a node to change its operator or apply √, !, |x| and others to that segment; ( ) groups the segment. Drag a sign or the = to another gap to move it; drag it off the tree, or use ⌫, to remove it.';
+      'Drag a sign into the space between two numbers, or tap the space and then the sign. Parentheses and the other pairs come in two pieces, one to open and one to close. Drag a sign to move it; to remove it, drag it off the equation or tap it and then ✕.';
 
   @override
   String get help4 =>
-      'Open LATEX ▾ next to the formula to see it typeset in LaTeX and copy the code. Check tests whether both sides are equal. Skip asks whether you want to see a solution; if not, the number comes back another day.';
-
-  @override
-  String get helpEasyOps => 'all, including ⌊x⌋ ⌈x⌉';
+      'The equation shows up in LaTeX right below, and Copy takes the code. Check tests whether both sides are equal. Skip asks whether you want to see a solution; if not, the number comes back another day.';
 
   @override
   String get helpFraction =>
@@ -1290,7 +1172,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpScoringHints =>
-      'Hints: the 1st shows where the = goes (you keep 2/3 of the points), the 2nd a first link (1/3), the 3rd reveals the solution (0 points; the number goes back to the draw).';
+      'Hints: the 1st shows where the = goes (you keep 2/3 of the points), the 2nd shows one sign and where it goes (1/3), the 3rd reveals the solution (0 points; the number goes back to the draw).';
 
   @override
   String get helpScoringBlind =>
@@ -1309,7 +1191,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String helpScoringPause(int seconds) {
-    return 'You get one ${seconds}s pause per number; while paused the clock stops and the tree is hidden.';
+    return 'You get one ${seconds}s pause per number; while paused the clock stops and the equation is hidden.';
   }
 
   @override
@@ -1488,16 +1370,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String ruleShortForbid(String op) {
     return 'no $op';
-  }
-
-  @override
-  String ruleShortRequire(String op) {
-    return 'use $op';
-  }
-
-  @override
-  String ruleShortEquals(int a, int b) {
-    return '= between $a and $b';
   }
 
   @override
@@ -1695,4 +1567,100 @@ class AppLocalizationsEn extends AppLocalizations {
   String accountResetSent(String email) {
     return 'We sent $email a link so you can set a new password.';
   }
+
+  @override
+  String slotBetween(int a, int b) {
+    return 'space between $a and $b';
+  }
+
+  @override
+  String slotStart(int a) {
+    return 'space before $a';
+  }
+
+  @override
+  String slotEnd(int a) {
+    return 'space after $a';
+  }
+
+  @override
+  String get verifyMissingSign => 'A SIGN IS MISSING';
+
+  @override
+  String verifyUnclosed(String sign) {
+    return 'CLOSE THE $sign';
+  }
+
+  @override
+  String verifyStray(String sign) {
+    return 'EXTRA $sign';
+  }
+
+  @override
+  String get verifyMissingEquals => 'THE = IS MISSING';
+
+  @override
+  String get paletteOps => 'OPERATIONS';
+
+  @override
+  String get paletteFunctions => 'FUNCTIONS';
+
+  @override
+  String get paletteBrackets => 'OPEN AND CLOSE';
+
+  @override
+  String get tipOpenParen => 'Opening parenthesis';
+
+  @override
+  String get tipCloseParen => 'Closing parenthesis';
+
+  @override
+  String tipOpen(String name) {
+    return 'Opens · $name';
+  }
+
+  @override
+  String tipClose(String name) {
+    return 'Closes · $name';
+  }
+
+  @override
+  String get paletteCarryHint => 'tap a space in the equation';
+
+  @override
+  String get paletteSlotHint => 'pick a sign';
+
+  @override
+  String get paletteSignHint => 'pick another sign to swap it';
+
+  @override
+  String get treeTitle => 'TREE';
+
+  @override
+  String get showTree => 'Show the tree';
+
+  @override
+  String get dropNowhere => 'That sign doesn\'t fit there.';
+
+  @override
+  String tutorialTapSlot(int a, int b) {
+    return 'Now tap the space between $a and $b.';
+  }
+
+  @override
+  String teamNames(String first, String second) {
+    return '$first and $second';
+  }
+
+  @override
+  String hintLinkGrouped(int a, int b, String op) {
+    return 'Put $op between $a and $b, with that part in parentheses.';
+  }
+
+  @override
+  String get settingsAbout => 'ABOUT';
+
+  @override
+  String get helpPrecedence =>
+      'The math follows the usual order: xʸ first, then × and ÷, and + and − last. To work out a part first, put it in parentheses.';
 }

@@ -12,6 +12,7 @@ import '../domain/expr.dart';
 import '../domain/level.dart';
 import '../domain/rules.dart';
 import '../domain/solution_codec.dart';
+import '../domain/strip.dart';
 
 enum GameMode { educational, random, specific, challenges, adventure, daily }
 
@@ -23,107 +24,55 @@ sealed class Selection {
   const Selection();
 }
 
-class GapSelection extends Selection {
-  const GapSelection(this.gap);
-  final int gap;
+class SlotSelection extends Selection {
+  const SlotSelection(this.pos);
+  final int pos;
 
   @override
-  bool operator ==(Object other) => other is GapSelection && other.gap == gap;
+  bool operator ==(Object other) => other is SlotSelection && other.pos == pos;
   @override
-  int get hashCode => gap.hashCode;
+  int get hashCode => pos.hashCode;
 }
 
-class NodeSelection extends Selection {
-  const NodeSelection(this.nodeId, {this.picked = false});
-  final int nodeId;
-
-  final bool picked;
+class SignSelection extends Selection {
+  const SignSelection(this.index);
+  final int index;
 
   @override
-  bool operator ==(Object other) => other is NodeSelection && other.nodeId == nodeId;
+  bool operator ==(Object other) => other is SignSelection && other.index == index;
   @override
-  int get hashCode => nodeId.hashCode;
+  int get hashCode => index.hashCode + 7;
 }
 
-class EqualsSelection extends Selection {
-  const EqualsSelection();
+class CarrySelection extends Selection {
+  const CarrySelection(this.tok);
+  final Tok tok;
 
   @override
-  bool operator ==(Object other) => other is EqualsSelection;
+  bool operator ==(Object other) => other is CarrySelection && other.tok == tok;
   @override
-  int get hashCode => 0;
+  int get hashCode => tok.hashCode + 13;
 }
 
 sealed class SignDrag {
   const SignDrag();
 }
 
-class PaletteBinaryDrag extends SignDrag {
-  const PaletteBinaryDrag(this.op);
-  final BinOp op;
+class PaletteDrag extends SignDrag {
+  const PaletteDrag(this.tok);
+  final Tok tok;
 }
 
-class PaletteEqualsDrag extends SignDrag {
-  const PaletteEqualsDrag();
-}
-
-class PaletteUnaryDrag extends SignDrag {
-  const PaletteUnaryDrag(this.op);
-  final UnOp op;
-}
-
-class PaletteParensDrag extends SignDrag {
-  const PaletteParensDrag();
-}
-
-extension SignDragKind on SignDrag {
-  bool get goesOnNode => this is PaletteUnaryDrag || this is PaletteParensDrag;
-}
-
-class MoveBinaryDrag extends SignDrag {
-  const MoveBinaryDrag(this.nodeId, this.fromGap);
-  final int nodeId;
-  final int fromGap;
-}
-
-class MoveEqualsDrag extends SignDrag {
-  const MoveEqualsDrag(this.fromGap);
-  final int fromGap;
-}
-
-class CarrySelection extends Selection {
-  const CarrySelection(this.drag);
-  final SignDrag drag;
-
-  BinOp? get op => switch (drag) {
-    PaletteBinaryDrag(:final op) => op,
-    _ => null,
-  };
-
-  UnOp? get unary => switch (drag) {
-    PaletteUnaryDrag(:final op) => op,
-    _ => null,
-  };
-
-  bool get isEquals => drag is PaletteEqualsDrag;
-  bool get isParens => drag is PaletteParensDrag;
-
-  @override
-  bool operator ==(Object other) =>
-      other is CarrySelection &&
-      other.op == op &&
-      other.unary == unary &&
-      other.isEquals == isEquals &&
-      other.isParens == isParens;
-  @override
-  int get hashCode => Object.hash(op, unary, isEquals, isParens);
+class PlacedDrag extends SignDrag {
+  const PlacedDrag(this.index);
+  final int index;
 }
 
 class GameState {
   const GameState({
     required this.mode,
     required this.level,
-    required this.board,
+    required this.strip,
     this.history = const [],
     this.selection,
     required this.secondsLeft,
@@ -152,8 +101,10 @@ class GameState {
 
   final GameMode mode;
   final Level level;
-  final Board board;
-  final List<Board> history;
+  final Strip strip;
+  final List<Strip> history;
+
+  Board get board => strip.board;
   final Selection? selection;
 
   final int secondsLeft;
@@ -203,7 +154,8 @@ class GameState {
 
   /// Practice, the plate of the day and the first stages of the Adventure run
   /// a stopwatch instead of a countdown: the time is measured but never runs out.
-  bool get untimed => practice || mode == GameMode.daily || (mode == GameMode.adventure && AdventureProgress.isUntimed(stage));
+  bool get untimed =>
+      practice || mode == GameMode.daily || (mode == GameMode.adventure && AdventureProgress.isUntimed(stage));
 
   /// Seconds left as far as scoring goes. Untimed plates still reward speed:
   /// the bonus shrinks against the level clock but the plate never expires.
@@ -220,15 +172,15 @@ class GameState {
     streak: streakUsed,
   );
 
-  String get number => board.number;
+  String get number => strip.number;
   bool get timeUp => !untimed && secondsLeft <= 0;
   bool get canUndo => history.isNotEmpty && phase == GamePhase.playing;
 
   Verdict get verdict => board.verdict(rules);
 
   GameState copyWith({
-    Board? board,
-    List<Board>? history,
+    Strip? strip,
+    List<Strip>? history,
     Selection? selection,
     bool clearSelection = false,
     int? secondsLeft,
@@ -252,7 +204,7 @@ class GameState {
   }) => GameState(
     mode: mode,
     level: level,
-    board: board ?? this.board,
+    strip: strip ?? this.strip,
     history: history ?? this.history,
     selection: clearSelection ? null : (selection ?? this.selection),
     secondsLeft: secondsLeft ?? this.secondsLeft,
@@ -282,8 +234,8 @@ class GameState {
   Map<String, dynamic> toJson() => {
     'mode': mode.name,
     'level': level.name,
-    'board': board.toJson(),
-    'history': [for (final b in history.take(30)) b.toJson()],
+    'strip': strip.toJson(),
+    'history': [for (final b in history.reversed.take(30).toList().reversed) b.toJson()],
     'secondsLeft': secondsLeft,
     'elapsed': elapsed,
     'pauseUsed': pauseUsed,
@@ -316,9 +268,9 @@ class GameState {
     return GameState(
       mode: GameMode.values.byName(j['mode'] as String),
       level: Level.values.byName(j['level'] as String),
-      board: Board.fromJson((j['board'] as Map).cast<String, dynamic>()),
+      strip: Strip.fromJson(((j['strip'] ?? j['board']) as Map).cast<String, dynamic>()),
       history: [
-        for (final b in (j['history'] as List? ?? const [])) Board.fromJson((b as Map).cast<String, dynamic>()),
+        for (final b in (j['history'] as List? ?? const [])) Strip.fromJson((b as Map).cast<String, dynamic>()),
       ],
       secondsLeft: j['secondsLeft'] as int,
       elapsed: j['elapsed'] as int? ?? 0,
@@ -431,7 +383,7 @@ class GameController extends Notifier<GameState?> {
     state = GameState(
       mode: mode,
       level: level,
-      board: Board.start(number),
+      strip: Strip.start(number),
       secondsLeft: clock ? run!.clock : level.seconds,
       totalSeconds: clock ? ChallengeRun.clockStart : null,
       alreadySolved: alreadySolved,
@@ -445,17 +397,17 @@ class GameController extends Notifier<GameState?> {
   }
 
   void _losePlate(GameState s, ChallengeRun run) {
-    var board = s.board;
+    var strip = s.strip;
     if (s.solution != null) {
       try {
-        board = SolutionCodec.decode(s.number, s.solution!);
+        strip = Strip.fromBoard(SolutionCodec.decode(s.number, s.solution!));
       } on FormatException {
-        board = s.board;
+        strip = s.strip;
       }
     }
     state = s.copyWith(
-      board: board,
-      history: identical(board, s.board) ? null : [...s.history, s.board],
+      strip: strip,
+      history: identical(strip, s.strip) ? null : [...s.history, s.strip],
       phase: GamePhase.revealed,
       clearSelection: true,
       wrongAttempt: false,
@@ -492,88 +444,16 @@ class GameController extends Notifier<GameState?> {
 
   void clear() => state = null;
 
-  SignDrag? _inHand(GameState s) {
-    switch (s.selection) {
-      case CarrySelection(:final drag):
-        return drag;
-      case EqualsSelection() when s.board.eqDigitGap != null:
-        return MoveEqualsDrag(s.board.eqDigitGap!);
-      case NodeSelection(:final nodeId, picked: true):
-        final node = s.board.find(nodeId);
-        return node is Binary ? MoveBinaryDrag(nodeId, node.digitGap) : null;
-      default:
-        return null;
-    }
-  }
-
-  bool _dropHere(GameState s, SignDrag drag, int gap) {
-    final next = _dropped(s.board, drag, gap);
-    if (identical(next, s.board)) return false;
-    _commit(s, next);
-    return true;
-  }
-
-  void selectGap(int gap) {
-    final s = _editable;
-    if (s == null) return;
-    final hand = _inHand(s);
-    if (hand != null && _dropHere(s, hand, s.board.digitGapOf(gap))) return;
-    state = s.copyWith(selection: GapSelection(gap));
-  }
-
-  void selectEquals() {
-    final s = _editable;
-    if (s == null || s.board.eqGap == null) return;
-    if (s.selection case CarrySelection(:final drag) when _dropHere(s, drag, s.board.eqDigitGap!)) return;
-    final already = s.selection is EqualsSelection;
-    state = already ? s.copyWith(clearSelection: true) : s.copyWith(selection: const EqualsSelection());
-  }
-
-  void selectNode(int nodeId) {
-    final s = _editable;
-    if (s == null) return;
-    final node = s.board.find(nodeId);
-    if (s.selection case CarrySelection(:final drag) when drag.goesOnNode) {
-      if (dropOnNode(drag, nodeId)) return;
-    }
-    if (s.selection case CarrySelection(:final drag) when node is Binary) {
-      if (_dropHere(s, drag, node.digitGap)) return;
-    }
-    final already = s.selection == NodeSelection(nodeId);
-    state = already ? s.copyWith(clearSelection: true) : s.copyWith(selection: NodeSelection(nodeId, picked: true));
-  }
-
-  void _carry(GameState s, SignDrag drag) {
-    final carry = CarrySelection(drag);
-    state = s.selection == carry ? s.copyWith(clearSelection: true) : s.copyWith(selection: carry);
-  }
-
-  void cycleSelection({bool backwards = false}) {
-    final s = _editable;
-    if (s == null) return;
-    final targets = <Selection>[
-      for (var g = 0; g < s.board.gapCount; g++)
-        if (s.board.canLink(g) || s.board.canPlaceEquals(g)) GapSelection(g),
-      if (s.board.eqGap != null) const EqualsSelection(),
-      for (final b in s.board.blocks)
-        for (final n in b.descendants) NodeSelection(n.id),
-    ];
-    if (targets.isEmpty) return;
-    final i = s.selection == null ? -1 : targets.indexOf(s.selection!);
-    final next = backwards ? (i <= 0 ? targets.length - 1 : i - 1) : (i + 1) % targets.length;
-    state = s.copyWith(selection: targets[next]);
-  }
-
   GameState? get _editable {
     final s = state;
     if (s == null || s.phase != GamePhase.playing || s.paused) return null;
     return s;
   }
 
-  void _commit(GameState s, Board next, {Selection? select}) {
+  void _commit(GameState s, Strip next, {Selection? select}) {
     state = s.copyWith(
-      board: next,
-      history: [...s.history, s.board],
+      strip: next,
+      history: [...s.history, s.strip],
       selection: select,
       clearSelection: select == null,
       wrongAttempt: false,
@@ -581,156 +461,194 @@ class GameController extends Notifier<GameState?> {
     );
   }
 
-  void applyBinary(BinOp op) {
-    final s = _editable;
-    if (s == null) return;
-    switch (s.selection) {
-      case GapSelection(:final gap) when s.board.canLink(gap):
-        final next = s.board.link(gap, op);
-        _commit(s, next, select: NodeSelection(next.nextId - 1));
-      case NodeSelection(:final nodeId) when s.board.find(nodeId) is Binary:
-        final node = s.board.find(nodeId)! as Binary;
-        if (node.op == op) return;
-        _commit(s, s.board.changeBinary(nodeId, op), select: NodeSelection(nodeId));
-      case EqualsSelection() when s.board.eqDigitGap != null:
-        _dropHere(s, PaletteBinaryDrag(op), s.board.eqDigitGap!);
-      default:
-        _carry(s, PaletteBinaryDrag(op));
+  bool _allowed(GameState s, Tok t) {
+    final op = t.op;
+    if (op is BinOp) return s.rules.binary.contains(op);
+    if (op is UnOp) return s.rules.unary.contains(op);
+    return true;
+  }
+
+  Strip? _result(GameState s, SignDrag drag, int pos) => switch (drag) {
+    PaletteDrag(:final tok) => _allowed(s, tok) ? s.strip.place(tok, pos) : null,
+    PlacedDrag(:final index) => s.strip.move(index, pos),
+  };
+
+  int _landedAt(Strip before, Strip after, SignDrag drag, int pos) {
+    for (var i = 0; i < after.length; i++) {
+      if (i >= before.length || after.tokens[i] != before.tokens[i]) return i;
     }
+    return switch (drag) {
+      PlacedDrag(:final index) => pos > index ? pos - 1 : pos,
+      _ => pos,
+    };
   }
 
-  void placeEquals() {
+  bool canDrop(SignDrag drag, int pos) {
     final s = _editable;
-    if (s == null) return;
-    switch (s.selection) {
-      case GapSelection(:final gap):
-        _dropHere(s, const PaletteEqualsDrag(), s.board.digitGapOf(gap));
-      case NodeSelection(:final nodeId) when s.board.find(nodeId) is Binary:
-        _dropHere(s, const PaletteEqualsDrag(), (s.board.find(nodeId)! as Binary).digitGap);
-      case EqualsSelection():
-        return;
-      default:
-        _carry(s, const PaletteEqualsDrag());
-    }
+    return s != null && _result(s, drag, pos) != null;
   }
 
-  void applyUnary(UnOp op) {
+  List<int> slotsFor(SignDrag drag) {
     final s = _editable;
-    if (s == null) return;
-    final sel = s.selection;
-    if (sel is NodeSelection) {
-      dropOnNode(PaletteUnaryDrag(op), sel.nodeId);
-    } else {
-      _carry(s, PaletteUnaryDrag(op));
-    }
+    if (s == null) return const [];
+    return [
+      for (var p = 0; p <= s.strip.length; p++)
+        if (_result(s, drag, p) != null) p,
+    ];
   }
 
-  bool dropOnNode(SignDrag drag, int nodeId) {
-    final s = _editable;
-    if (s == null || s.board.find(nodeId) == null) return false;
-    switch (drag) {
-      case PaletteUnaryDrag(:final op) when s.rules.unary.contains(op):
-        final next = s.board.applyUnary(nodeId, op);
-        _commit(s, next, select: NodeSelection(next.nextId - 1));
-        return true;
-      case PaletteParensDrag():
-        _commit(s, s.board.toggleParens(nodeId), select: NodeSelection(nodeId));
-        return true;
-      default:
-        return false;
-    }
-  }
-
-  void removeUnary() {
-    final s = _editable;
-    final sel = s?.selection;
-    if (s == null || sel is! NodeSelection) return;
-    final node = s.board.find(sel.nodeId);
-    if (node is! Unary) return;
-    _commit(s, s.board.unwrap(sel.nodeId), select: NodeSelection(node.child.id));
-  }
-
-  bool removeSelected() {
+  bool drop(SignDrag drag, int pos) {
     final s = _editable;
     if (s == null) return false;
-    switch (s.selection) {
-      case EqualsSelection() when s.board.eqGap != null:
-        _commit(s, s.board.removeEquals());
-        return true;
-      case NodeSelection(:final nodeId):
-        final node = s.board.find(nodeId);
-        if (node is Unary) {
-          _commit(s, s.board.unwrap(nodeId), select: NodeSelection(node.child.id));
-          return true;
-        }
-        if (node is Binary) {
-          _commit(s, s.board.unlink(nodeId));
-          return true;
-        }
-        return false;
-      default:
-        return false;
-    }
+    final next = _result(s, drag, pos);
+    if (next == null) return false;
+    _commit(s, next);
+    return true;
   }
 
-  bool canDrop(SignDrag drag, int gap) {
+  bool canDropOnSign(SignDrag drag, int index) {
     final s = _editable;
-    if (s == null || gap < 0 || gap >= s.board.digits.length - 1) return false;
-    return !identical(_dropped(s.board, drag, gap), s.board);
+    if (s == null || drag is! PaletteDrag || !_allowed(s, drag.tok)) return false;
+    return s.strip.replace(index, drag.tok) != null;
   }
 
-  bool drop(SignDrag drag, int gap) {
+  bool dropOnSign(SignDrag drag, int index) {
     final s = _editable;
-    if (s == null) return false;
-    final next = _dropped(s.board, drag, gap);
-    if (identical(next, s.board)) return false;
+    if (s == null || drag is! PaletteDrag || !_allowed(s, drag.tok)) return false;
+    final next = s.strip.replace(index, drag.tok);
+    if (next == null) return false;
     _commit(s, next);
     return true;
   }
 
   void dropOutside(SignDrag drag) {
     final s = _editable;
-    if (s == null) return;
-    final from = switch (drag) {
-      MoveBinaryDrag(:final fromGap) => fromGap,
-      MoveEqualsDrag(:final fromGap) => fromGap,
+    if (s == null || drag is! PlacedDrag) return;
+    _commit(s, s.strip.remove(drag.index));
+  }
+
+  bool tapSlot(int pos) {
+    final s = _editable;
+    if (s == null) return false;
+    final sel = s.selection;
+    final drag = switch (sel) {
+      CarrySelection(:final tok) => PaletteDrag(tok),
+      SignSelection(:final index) => PlacedDrag(index),
       _ => null,
     };
-    if (from == null) return;
-    final next = s.board.clearGap(from);
-    if (!identical(next, s.board)) _commit(s, next);
+    if (drag != null) {
+      final next = _result(s, drag, pos);
+      if (next != null) {
+        _commit(s, next);
+        return true;
+      }
+      if (sel is SignSelection) {
+        state = s.copyWith(selection: SlotSelection(pos));
+        return true;
+      }
+      return false;
+    }
+    state = s.selection == SlotSelection(pos)
+        ? s.copyWith(clearSelection: true)
+        : s.copyWith(selection: SlotSelection(pos));
+    return true;
   }
 
-  Board _dropped(Board b, SignDrag drag, int gap) {
-    try {
-      return switch (drag) {
-        PaletteBinaryDrag(:final op) => b.dropBinary(op, gap),
-        PaletteEqualsDrag() => b.dropEquals(gap),
-        MoveBinaryDrag(:final nodeId) => b.moveBinary(nodeId, gap),
-        MoveEqualsDrag() => b.moveEquals(gap),
-        PaletteUnaryDrag() || PaletteParensDrag() => b,
-      };
-    } on StateError {
-      return b;
+  bool tapSign(int index) {
+    final s = _editable;
+    if (s == null || index < 0 || index >= s.strip.length || s.strip.tokens[index].isDigit) return false;
+    if (s.selection case CarrySelection(:final tok)) {
+      if (dropOnSign(PaletteDrag(tok), index)) return true;
+    }
+    state = s.selection == SignSelection(index)
+        ? s.copyWith(clearSelection: true)
+        : s.copyWith(selection: SignSelection(index));
+    return true;
+  }
+
+  bool pick(Tok tok) {
+    final s = _editable;
+    if (s == null || !_allowed(s, tok)) return false;
+    switch (s.selection) {
+      case SlotSelection(:final pos):
+        final next = s.strip.place(tok, pos);
+        if (next == null) return false;
+        final at = _landedAt(s.strip, next, PaletteDrag(tok), pos);
+        _commit(s, next, select: SlotSelection(at + 1));
+        return true;
+      case SignSelection(:final index):
+        final next = s.strip.replace(index, tok);
+        if (next == null) return false;
+        _commit(s, next, select: SignSelection(index));
+        return true;
+      default:
+        final carry = CarrySelection(tok);
+        state = s.selection == carry ? s.copyWith(clearSelection: true) : s.copyWith(selection: carry);
+        return true;
     }
   }
 
-  void toggleParens() {
+  void clearSelection() {
+    final s = state;
+    if (s == null || s.selection == null) return;
+    state = s.copyWith(clearSelection: true);
+  }
+
+  void moveCursor(int delta) {
     final s = _editable;
     if (s == null) return;
-    final sel = s.selection;
-    if (sel is NodeSelection) {
-      dropOnNode(const PaletteParensDrag(), sel.nodeId);
-    } else {
-      _carry(s, const PaletteParensDrag());
+    final from = switch (s.selection) {
+      SlotSelection(:final pos) => pos,
+      SignSelection(:final index) => delta > 0 ? index + 1 : index,
+      _ => delta > 0 ? -1 : s.strip.length + 1,
+    };
+    final pos = (from + delta).clamp(0, s.strip.length);
+    state = s.copyWith(selection: SlotSelection(pos));
+  }
+
+  bool removeSelected() {
+    final s = _editable;
+    if (s == null) return false;
+    switch (s.selection) {
+      case SignSelection(:final index):
+        _commit(s, s.strip.remove(index), select: SlotSelection(index));
+        return true;
+      case SlotSelection(:final pos) when pos > 0 && !s.strip.tokens[pos - 1].isDigit:
+        _commit(s, s.strip.remove(pos - 1), select: SlotSelection(pos - 1));
+        return true;
+      default:
+        return false;
     }
+  }
+
+  bool removeAfterCursor() {
+    final s = _editable;
+    if (s == null) return false;
+    if (s.selection case SlotSelection(:final pos) when pos < s.strip.length && !s.strip.tokens[pos].isDigit) {
+      _commit(s, s.strip.remove(pos), select: SlotSelection(pos));
+      return true;
+    }
+    return removeSelected();
+  }
+
+  bool removeAt(int index) {
+    final s = _editable;
+    if (s == null || index < 0 || index >= s.strip.length || s.strip.tokens[index].isDigit) return false;
+    _commit(s, s.strip.remove(index));
+    return true;
+  }
+
+  void clearAll() {
+    final s = _editable;
+    if (s == null || s.strip.signCount == 0) return;
+    _commit(s, Strip.start(s.number));
   }
 
   void undo() {
     final s = _editable;
     if (s == null || s.history.isEmpty) return;
     state = s.copyWith(
-      board: s.history.last,
+      strip: s.history.last,
       history: s.history.sublist(0, s.history.length - 1),
       clearSelection: true,
       wrongAttempt: false,
@@ -751,7 +669,7 @@ class GameController extends Notifier<GameState?> {
 
   CheckResult check({int streak = 0}) {
     final s = _editable;
-    if (s == null || !s.board.isComplete) return CheckResult.notReady;
+    if (s == null || !s.strip.isComplete) return CheckResult.notReady;
     final v = s.verdict;
     if (!v.result.ok) return CheckResult.error;
     if (!v.isTrue) {
@@ -794,15 +712,15 @@ class GameController extends Notifier<GameState?> {
   void reveal(String solution) {
     final s = state;
     if (s == null || s.phase != GamePhase.playing) return;
-    Board board;
+    Strip strip;
     try {
-      board = SolutionCodec.decode(s.number, solution);
+      strip = Strip.fromBoard(SolutionCodec.decode(s.number, solution));
     } on FormatException {
       return;
     }
     state = s.copyWith(
-      board: board,
-      history: [...s.history, s.board],
+      strip: strip,
+      history: [...s.history, s.strip],
       phase: GamePhase.revealed,
       paused: false,
       clearSelection: true,

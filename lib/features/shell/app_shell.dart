@@ -96,7 +96,7 @@ class _HelpAction extends StatelessWidget {
         alignment: Alignment.center,
         children: [
           Align(
-            alignment: Alignment.centerLeft,
+            alignment: AlignmentDirectional.centerStart,
             child: Container(width: 1, height: 30, color: bp.ink.withValues(alpha: 0.25)),
           ),
           Container(

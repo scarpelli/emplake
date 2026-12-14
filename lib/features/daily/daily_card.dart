@@ -106,19 +106,20 @@ class DailyCard extends ConsumerWidget {
               Container(width: 6, color: bp.accent),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
+                  padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 6, 12),
                   child: Row(
                     children: [
                       Semantics(
                         label: digits.join(' '),
                         excludeSemantics: true,
                         child: Row(
+                          textDirection: TextDirection.ltr,
                           children: [
                             for (final d in digits)
                               Container(
                                 width: 28,
                                 height: 34,
-                                margin: const EdgeInsets.only(right: 4),
+                                margin: const EdgeInsetsDirectional.only(end: 4),
                                 alignment: Alignment.center,
                                 decoration: BoxDecoration(
                                   color: done ? fg.withValues(alpha: 0.14) : null,

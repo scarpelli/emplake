@@ -47,7 +47,7 @@ class LoginPage extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Align(alignment: Alignment.topRight, child: LanguagePicker()),
+                      const Align(alignment: AlignmentDirectional.topEnd, child: LanguagePicker()),
                       const Spacer(),
                       Row(
                         children: [
@@ -73,7 +73,7 @@ class LoginPage extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const LanguagePicker(showNames: true),
+                    const LanguagePicker(),
                     const SizedBox(height: 40),
                     const EmplakeLogo(size: 72),
                     const SizedBox(height: 16),

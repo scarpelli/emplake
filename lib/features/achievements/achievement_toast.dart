@@ -111,7 +111,7 @@ class _AchievementToastState extends State<_AchievementToast> with TickerProvide
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 420),
                           child: Padding(
-                            padding: const EdgeInsets.fromLTRB(12, 10, 18, 10),
+                            padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 18, 10),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
