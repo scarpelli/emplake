@@ -5,6 +5,7 @@ import '../l10n_helpers.dart';
 import '../theme/blueprint.dart';
 import 'bp_widgets.dart';
 import 'emplake_logo.dart';
+import '../../features/auth/account_button.dart';
 
 class BrandHome extends StatelessWidget {
   const BrandHome({super.key, this.logoSize = 36, this.wordmark = true});
@@ -82,6 +83,8 @@ class ModeHeader extends StatelessWidget {
               ),
               ?trailing,
               const SizedBox(width: 12),
+              const AccountButton(),
+              const SizedBox(width: 8),
               const SoundToggle(),
             ],
           ),

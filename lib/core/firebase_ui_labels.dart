@@ -47,10 +47,10 @@ class BrazilianFirebaseUILabels extends PtLocalizations {
 class AppFirebaseUILocalizationsDelegate extends LocalizationsDelegate<FirebaseUILocalizations> {
   const AppFirebaseUILocalizationsDelegate();
 
-  static const _base = FirebaseUILocalizations.delegate;
+  static const _base = FirebaseUILocalizationDelegate(null, true);
 
   @override
-  bool isSupported(Locale locale) => _base.isSupported(locale);
+  bool isSupported(Locale locale) => true;
 
   @override
   Future<FirebaseUILocalizations> load(Locale locale) {

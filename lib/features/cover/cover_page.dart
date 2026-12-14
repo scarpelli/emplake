@@ -13,11 +13,11 @@ import '../../core/widgets/emplake_logo.dart';
 import '../../data/firestore_repository.dart';
 import '../auth/guest.dart';
 import '../game/application/catalog_provider.dart';
-import '../game/application/game_controller.dart';
 import '../game/domain/catalog.dart';
 import '../game/domain/format.dart';
 import '../game/domain/replay.dart';
-import '../game/presentation/tree_view.dart';
+import '../game/domain/strip.dart';
+import '../game/presentation/strip_view.dart';
 import '../auth/login_page.dart';
 
 class CoverPage extends ConsumerStatefulWidget {
@@ -296,14 +296,6 @@ class _CoverDemoState extends ConsumerState<_CoverDemo> {
 
     final step = _steps[_step];
     final last = _step == _steps.length - 1;
-    final demo = GameState(
-      mode: GameMode.random,
-      level: entry.level,
-      board: step.board,
-      secondsLeft: 0,
-      phase: last ? GamePhase.solved : GamePhase.playing,
-      practice: true,
-    );
     final bp = context.bp;
     final t = Theme.of(context).textTheme;
 
@@ -315,7 +307,7 @@ class _CoverDemoState extends ConsumerState<_CoverDemo> {
             key: ValueKey(entry.id),
             children: [
               Expanded(
-                child: TreeView(state: demo, onTapNode: (_) {}, onTapGap: (_) {}),
+                child: Center(child: StripView(strip: Strip.fromBoard(step.board))),
               ),
               const SizedBox(height: 6),
               LayoutBuilder(

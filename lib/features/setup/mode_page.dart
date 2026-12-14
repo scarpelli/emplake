@@ -8,12 +8,11 @@ import '../../core/theme/blueprint.dart';
 import '../../core/widgets/bp_widgets.dart';
 import '../../data/firestore_repository.dart';
 import '../../data/models.dart';
-import '../avatar/avatar_page.dart';
-import '../avatar/robot_avatar.dart';
 import '../daily/daily.dart';
 import '../daily/daily_card.dart';
 import '../game/application/game_controller.dart';
 import '../settings/settings_page.dart';
+import '../auth/account_button.dart';
 
 class ModePage extends ConsumerStatefulWidget {
   const ModePage({super.key});
@@ -86,7 +85,7 @@ class _ModePageState extends ConsumerState<ModePage> {
                 children: [
                   Expanded(
                     child: Align(
-                      alignment: Alignment.centerLeft,
+                      alignment: AlignmentDirectional.centerStart,
                       child: Semantics(
                         button: true,
                         label: l.openProfile,
@@ -97,12 +96,6 @@ class _ModePageState extends ConsumerState<ModePage> {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                RobotAvatarView(
-                                  ref.watch(playerAvatarProvider),
-                                  size: 30,
-                                  semanticLabel: l.avatarYours,
-                                ),
-                                const SizedBox(width: 10),
                                 Flexible(
                                   child: FutureBuilder<UserProfile?>(
                                     future: ref.watch(profileProvider.future),
@@ -149,6 +142,8 @@ class _ModePageState extends ConsumerState<ModePage> {
                       ),
                     ),
                   ),
+                  const AccountButton(),
+                  const SizedBox(width: 8),
                   const SoundToggle(),
                 ],
               ),

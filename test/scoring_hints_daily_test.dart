@@ -11,6 +11,8 @@ import 'package:emplake/features/game/domain/hints.dart';
 import 'package:emplake/features/game/domain/level.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'support/strip_input.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<ProviderContainer> makeContainer() async {
@@ -65,9 +67,7 @@ void main() {
       final c = container.read(gameControllerProvider.notifier);
       c.start(mode: GameMode.random, level: Level.easy, number: '1236', liveValues: false);
       c.useHint('=(*(*(1,2),3),6)');
-      c.drop(const PaletteBinaryDrag(BinOp.mul), 0);
-      c.drop(const PaletteBinaryDrag(BinOp.mul), 1);
-      c.drop(const PaletteEqualsDrag(), 2);
+      typeStrip(container, '1 × 2 × 3 = 6');
       expect(c.check(), CheckResult.right);
       final s = container.read(gameControllerProvider)!;
       expect(s.pointsEarned, 11);
@@ -84,9 +84,7 @@ void main() {
       c.start(mode: GameMode.random, level: Level.hard, number: '1236', practice: true);
       final s = container.read(gameControllerProvider)!;
       expect(s.timeUp, isFalse);
-      c.drop(const PaletteBinaryDrag(BinOp.mul), 0);
-      c.drop(const PaletteBinaryDrag(BinOp.mul), 1);
-      c.drop(const PaletteEqualsDrag(), 2);
+      typeStrip(container, '1 × 2 × 3 = 6');
       expect(c.check(streak: 4), CheckResult.right);
       expect(container.read(gameControllerProvider)!.pointsEarned, 0);
     });

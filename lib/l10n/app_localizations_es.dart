@@ -19,9 +19,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get soundOff => 'Sonido desactivado';
 
   @override
-  String get soundOffShort => 'sonido apagado';
-
-  @override
   String get navHome => 'Inicio';
 
   @override
@@ -72,14 +69,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get loginCredit => 'Juego concebido por el Prof. Walter A. Carnielli';
-
-  @override
-  String teamNames(String first, String second) {
-    return '$first y $second';
-  }
-
-  @override
-  String get language => 'Idioma';
 
   @override
   String get loginOr => 'O';
@@ -229,11 +218,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String streakShort(int count) {
-    return '🔥 $count';
-  }
-
-  @override
   String get comingSoon => 'PRÓXIMAMENTE';
 
   @override
@@ -349,54 +333,12 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get treeGrowsHint =>
-      'el árbol crece hacia arriba\na medida que unes los números';
-
-  @override
   String get hintStart =>
-      'Toca entre dos números y elige un operador, o arrastra el signo al hueco. El = entra igual, una sola vez. Arrastra un signo a otro hueco para moverlo, o fuera del árbol para quitarlo.';
-
-  @override
-  String get paletteBetween => 'ENTRE NÚMEROS';
-
-  @override
-  String get paletteOver => 'SOBRE UN TRAMO';
-
-  @override
-  String get paletteTapGap => 'toca un hueco o un signo';
-
-  @override
-  String get paletteTapNode => 'toca un número o rama';
-
-  @override
-  String get paletteGapSelected => 'hueco seleccionado';
-
-  @override
-  String paletteNodeSelected(String node) {
-    return 'nodo seleccionado: $node';
-  }
-
-  @override
-  String paletteCarryingOver(String sign) {
-    return 'llevando $sign: toca un número o rama';
-  }
-
-  @override
-  String get dropOverOnGap =>
-      'Este signo va sobre un número o una rama, y no entre dos números.';
-
-  @override
-  String get dropBetweenOnNode =>
-      'Este signo va entre dos números, en uno de los huecos punteados.';
-
-  @override
-  String paletteCarrying(String sign) {
-    return 'llevando $sign: toca un hueco';
-  }
+      'Arrastra un signo al espacio entre dos números, o toca el espacio y elige el signo. Para quitar un signo, arrástralo fuera de la cuenta.';
 
   @override
   String gapLabel(int n) {
-    return 'hueco $n';
+    return 'espacio $n';
   }
 
   @override
@@ -414,12 +356,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String hintLink(int a, int b, String op) {
-    return 'Empieza uniendo $a y $b con $op.';
-  }
-
-  @override
-  String hintLinkGrouped(int a, int b, String op) {
-    return 'Empieza uniendo $a y $b con $op, y pon ( ) en esa rama.';
+    return 'Entre el $a y el $b va $op.';
   }
 
   @override
@@ -444,23 +381,15 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String tutorialTapGap(int a, int b) {
-    return 'Toca el hueco entre $a y $b (el cuadrito punteado).';
+    return 'Arrastra el × al espacio entre el $a y el $b.';
   }
 
   @override
-  String get tutorialPickTimes =>
-      'Ahora elige × para unirlos. También puedes arrastrar el signo al hueco.';
-
-  @override
-  String get tutorialLinkThree =>
-      '¡El árbol creció! Une el resultado con el 3: toca el siguiente hueco.';
+  String get tutorialLinkThree => 'Ahora otro × entre el 2 y el 3.';
 
   @override
   String get tutorialEqualsGap =>
-      '1 × 2 × 3 vale 6. Toca el último hueco para poner el =.';
-
-  @override
-  String get tutorialPickEquals => 'Elige =.';
+      '1 × 2 × 3 da 6. Lleva el = al espacio entre el 3 y el 6.';
 
   @override
   String get tutorialVerify => '¡6 = 6! Toca Verificar para comprobar.';
@@ -516,24 +445,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get skipNo => 'NO, SALTAR';
 
   @override
-  String get seeSolution => 'Ver una solución';
-
-  @override
   String get seeSolutionShort => 'SOLUCIÓN';
 
   @override
   String get verify => 'VERIFICAR';
-
-  @override
-  String linksLeft(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'FALTAN $count UNIONES',
-      one: 'FALTA 1 UNIÓN',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get fixError => 'CORRIGE EL ERROR';
@@ -554,7 +469,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pausedTitle => 'EN PAUSA';
 
   @override
-  String get pausedBody => 'El árbol queda oculto durante la pausa.';
+  String get pausedBody => 'La cuenta queda oculta durante la pausa.';
 
   @override
   String get resume => 'Continuar';
@@ -563,26 +478,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get timeUp => 'se acabó el tiempo';
 
   @override
-  String leftSide(String value) {
-    return 'izquierda $value';
-  }
-
-  @override
-  String rightSide(String value) {
-    return 'derecha $value';
-  }
-
-  @override
-  String get equalityTrue => 'igualdad verdadera';
-
-  @override
-  String get equalityFalse => 'igualdad falsa';
-
-  @override
   String get loadingNumber => 'SORTEANDO UN NÚMERO…';
-
-  @override
-  String get allSolved => '¡Ya resolviste todos los números de este nivel!';
 
   @override
   String get allSolvedCatalog =>
@@ -597,13 +493,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get newGame => 'NUEVA PARTIDA';
-
-  @override
-  String get treeTitleDesktop =>
-      'ÁRBOL DE LA EXPRESIÓN · haz clic en un nodo · Tab alterna';
-
-  @override
-  String get formula => 'FÓRMULA';
 
   @override
   String get infoNumber => 'NÚMERO';
@@ -630,7 +519,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get errDivisionByZeroBody =>
-      'No se puede dividir por cero. Cambia el nodo resaltado.';
+      'No se puede dividir por cero. Cambia el signo resaltado.';
 
   @override
   String errNonIntegerDivision(String a, String b, String result) {
@@ -639,7 +528,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String errNonIntegerDivisionBody(String level) {
-    return 'En el nivel $level, toda división debe dar un entero. Cambia el nodo resaltado o la estructura.';
+    return 'En el nivel $level, toda división debe dar un entero. Cambia el signo resaltado o los paréntesis.';
   }
 
   @override
@@ -681,7 +570,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get errTooLargeBody =>
-      'El resultado superó el límite. Prueba otra estructura.';
+      'El resultado superó el límite. Prueba otra cuenta.';
 
   @override
   String get errNotAllowed => 'OPERADOR FUERA DEL NIVEL';
@@ -900,14 +789,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsGame => 'JUEGO';
 
   @override
-  String get settingsAbout => 'ACERCA DE';
-
-  @override
   String get settingsLiveValues => 'Valores en tiempo real';
 
   @override
   String get settingsLiveValuesHint =>
-      'Muestra cuánto vale cada rama y cada lado del = mientras armas.';
+      'Muestra cuánto vale cada lado del = mientras armas.';
 
   @override
   String get settingsHaptics => 'Vibración';
@@ -917,7 +803,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsReduceMotionHint =>
-      'Desactiva las animaciones del árbol, la celebración y las pistas.';
+      'Desactiva las animaciones de los signos, la celebración y las pistas.';
 
   @override
   String get settingsHints => 'Tutorial de la primera partida';
@@ -954,10 +840,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get languageSection => 'IDIOMA';
 
   @override
-  String get account => 'CUENTA';
+  String get signOut => 'Cerrar sesión';
 
   @override
-  String get signOut => 'Cerrar sesión';
+  String get accountTooltip => 'Tu cuenta';
+
+  @override
+  String get accountProfile => 'Ver perfil';
 
   @override
   String get settingsReset => 'RESTAURAR VALORES PREDETERMINADOS';
@@ -1122,9 +1011,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get helpTitle => 'CÓMO JUGAR';
-
-  @override
   String get helpPageTitle => 'Cómo jugar';
 
   @override
@@ -1141,22 +1027,19 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get helpExampleCaption =>
-      '1236 → 1 × 2 × 3 = 6. Cada unión sube un piso en el árbol.';
+      'Con la placa 1236 se puede hacer 1 × 2 × 3 = 6.';
 
   @override
   String get helpKeys => 'TECLADO';
 
   @override
-  String get helpKeysList =>
-      'Enter verificar · Esc saltar · Tab selección · Ctrl+Z deshacer · ⌫ quitar · H pista\n+ − * / ^ = ( ) operadores · ! factorial · r √ · c ∛ · a |x| · n −x · f ⌊x⌋ · F ⌈x⌉';
+  String helpKeysList(String lb, String rb) {
+    return 'Enter verificar · Esc saltar · ← → mover el cursor · Ctrl+Z deshacer · ⌫ borrar · H pista\n+ − * / ^ = signos · ( ) paréntesis · | valor absoluto · [ ] piso · $lb $rb techo · ! factorial · r √ · c ∛ · n −x';
+  }
 
   @override
   String get helpOperatorsIntro =>
-      'Los binarios (+ − × ÷ xʸ) unen dos bloques en un hueco. Los demás actúan sobre un tramo: toca un número o rama y elige.';
-
-  @override
-  String get helpPrecedence =>
-      'La cuenta sigue el orden habitual: primero xʸ, después × y ÷, y por último + y −. Un signo como √, ! o −x vale solo para el número o la rama donde se puso. Para resolver una parte antes, toca su rama y usa ( ) antes de unirla al resto.';
+      'Los signos + − × ÷ xʸ van entre dos números. √, ∛ y −x van antes de un número o de un paréntesis, y el ! va después.';
 
   @override
   String get opAdd => 'Suma';
@@ -1228,12 +1111,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String lessonStepLink(int a, int b, String op, String name) {
-    return 'Unimos $a y $b con $op ($name).';
+    return 'Ponemos $op ($name) entre el $a y el $b.';
   }
 
   @override
   String lessonStepUnary(String op, String name) {
-    return 'Aplicamos $op ($name) sobre el tramo.';
+    return 'Añadimos $op ($name).';
   }
 
   @override
@@ -1251,14 +1134,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get help3 =>
-      'Toca un hueco (o arrastra un signo hasta él) para unir dos bloques con + − × ÷ xʸ. Toca un nodo para cambiar el operador o aplicar √, !, |x| y otros sobre ese tramo; ( ) agrupa el tramo. Arrastra un signo o el = a otro hueco para moverlo; arrástralo fuera del árbol, o usa ⌫, para quitarlo.';
+      'Arrastra un signo al espacio entre dos números, o toca el espacio y luego el signo. Los paréntesis y los demás pares van en dos piezas, una para abrir y otra para cerrar. Arrastra un signo para moverlo; para quitarlo, arrástralo fuera de la cuenta o tócalo y luego la ✕.';
 
   @override
   String get help4 =>
-      'Abre LATEX ▾ junto a la fórmula para verla en LaTeX y copiar el código. Verificar comprueba si ambos lados son iguales. Saltar pregunta si quieres ver una solución; si no, el número vuelve otro día.';
-
-  @override
-  String get helpEasyOps => 'todos, incluso ⌊x⌋ ⌈x⌉';
+      'La cuenta aparece en LaTeX justo debajo, y el botón Copiar lleva el código. Verificar comprueba si ambos lados son iguales. Saltar pregunta si quieres ver una solución; si no, el número vuelve otro día.';
 
   @override
   String get helpFraction =>
@@ -1296,7 +1176,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get helpScoringHints =>
-      'Pistas: la 1ª muestra dónde va el = (conservas 2/3 de los puntos), la 2ª una primera unión (1/3), la 3ª revela la solución (0 puntos; el número vuelve al sorteo).';
+      'Pistas: la 1ª muestra dónde va el = (conservas 2/3 de los puntos), la 2ª muestra un signo y dónde va (1/3), la 3ª revela la solución (0 puntos; el número vuelve al sorteo).';
 
   @override
   String get helpScoringBlind =>
@@ -1316,7 +1196,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String helpScoringPause(int seconds) {
-    return 'Tienes una pausa de ${seconds}s por número; durante la pausa el reloj se detiene y el árbol se oculta.';
+    return 'Tienes una pausa de ${seconds}s por número; durante la pausa el reloj se detiene y la cuenta se oculta.';
   }
 
   @override
@@ -1495,16 +1375,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String ruleShortForbid(String op) {
     return 'sin $op';
-  }
-
-  @override
-  String ruleShortRequire(String op) {
-    return 'usa $op';
-  }
-
-  @override
-  String ruleShortEquals(int a, int b) {
-    return '= entre $a y $b';
   }
 
   @override
@@ -1704,4 +1574,100 @@ class AppLocalizationsEs extends AppLocalizations {
   String accountResetSent(String email) {
     return 'Enviamos a $email un enlace para que crees una contraseña nueva.';
   }
+
+  @override
+  String slotBetween(int a, int b) {
+    return 'espacio entre $a y $b';
+  }
+
+  @override
+  String slotStart(int a) {
+    return 'espacio antes del $a';
+  }
+
+  @override
+  String slotEnd(int a) {
+    return 'espacio después del $a';
+  }
+
+  @override
+  String get verifyMissingSign => 'FALTA UN SIGNO';
+
+  @override
+  String verifyUnclosed(String sign) {
+    return 'FALTA CERRAR $sign';
+  }
+
+  @override
+  String verifyStray(String sign) {
+    return 'SOBRA UN $sign';
+  }
+
+  @override
+  String get verifyMissingEquals => 'FALTA EL =';
+
+  @override
+  String get paletteOps => 'OPERACIONES';
+
+  @override
+  String get paletteFunctions => 'FUNCIONES';
+
+  @override
+  String get paletteBrackets => 'ABRIR Y CERRAR';
+
+  @override
+  String get tipOpenParen => 'Abre paréntesis';
+
+  @override
+  String get tipCloseParen => 'Cierra paréntesis';
+
+  @override
+  String tipOpen(String name) {
+    return 'Abre · $name';
+  }
+
+  @override
+  String tipClose(String name) {
+    return 'Cierra · $name';
+  }
+
+  @override
+  String get paletteCarryHint => 'toca un espacio de la cuenta';
+
+  @override
+  String get paletteSlotHint => 'elige un signo';
+
+  @override
+  String get paletteSignHint => 'elige otro signo para cambiarlo';
+
+  @override
+  String get treeTitle => 'ÁRBOL';
+
+  @override
+  String get showTree => 'Ver el árbol';
+
+  @override
+  String get dropNowhere => 'Ese signo no cabe ahí.';
+
+  @override
+  String tutorialTapSlot(int a, int b) {
+    return 'Ahora toca el espacio entre el $a y el $b.';
+  }
+
+  @override
+  String teamNames(String first, String second) {
+    return '$first y $second';
+  }
+
+  @override
+  String hintLinkGrouped(int a, int b, String op) {
+    return 'Entre el $a y el $b va $op, con esa parte entre paréntesis.';
+  }
+
+  @override
+  String get settingsAbout => 'ACERCA DE';
+
+  @override
+  String get helpPrecedence =>
+      'La cuenta sigue el orden habitual: primero xʸ, después × y ÷, y por último + y −. Para resolver una parte antes, ponla entre paréntesis.';
 }

@@ -5,37 +5,46 @@ Use os quatro dígitos da placa, na ordem, para montar uma igualdade verdadeira.
 **Jogar agora: <https://emplake.web.app>**
 
 Trabalho em grupo da disciplina **Desenvolvimento para Dispositivos Móveis**, da Universidade Federal de
-São Carlos, com o Prof. José Guimarães. É uma engenharia reversa do
-[Emplake](https://www.cyan-lang.org/emplake/), jogo concebido pelo Prof. Walter A. Carnielli.
+São Carlos, com o Prof. José Guimarães. É uma releitura do [Emplake](https://www.cyan-lang.org/emplake/),
+jogo concebido pelo Prof. Walter A. Carnielli. Este é o **Trabalho 2**: a continuação do app do
+Trabalho 1, refeito a partir do que a avaliação de usabilidade apontou.
 
 **Equipe:** Bruna Scarpelli e Gustavo Sanches Martins Kis.
 
 <p align="center">
-  <img src="docs/img/jogada.gif" width="300" alt="Uma partida: os números 6 2 2 4 viram a igualdade 6 + 2 = 2 × 4, os operadores voltam aos botões e a folha de resultado aparece">
+  <img src="docs/img/jogo.png" width="300" alt="Partida no celular: a placa 1236 vira 1 × 2 × 3 = 6, com o LaTeX logo abaixo e a paleta de sinais">
+  <img src="docs/img/desktop_jogo.png" width="520" alt="A mesma partida no computador, com a árvore da conta no painel lateral">
 </p>
 
 ## Sumário
 
 1. [Como se joga](#como-se-joga)
-2. [Requisitos do enunciado](#requisitos-do-enunciado)
-   - [Características do jogo](#características-do-jogo)
-   - [Características do aplicativo](#características-do-aplicativo)
-3. [O que vai além do pedido](#o-que-vai-além-do-pedido)
-4. [Decisões de design](#decisões-de-design)
-5. [Mais documentação](#mais-documentação)
-6. [Créditos](#créditos)
+2. [Trabalho 2: requisitos](#trabalho-2-requisitos)
+3. [Trabalho 1: requisitos que continuam valendo](#trabalho-1-requisitos-que-continuam-valendo)
+4. [O que vai além do pedido](#o-que-vai-além-do-pedido)
+5. [Decisões de design](#decisões-de-design)
+6. [Mais documentação](#mais-documentação)
+7. [Créditos](#créditos)
 
 ## Como se joga
 
-A expressão é montada como uma **árvore que cresce para cima**, a partir dos quatro dígitos:
+A conta é montada por extenso, numa linha, como no original:
 
-- toque num **vão** entre dois blocos e escolha `+ − × ÷ xʸ` para ligá-los. A conta segue a precedência
-  usual (`xʸ`, depois `× ÷`, depois `+ −`), e a árvore se reorganiza a cada ligação para mostrar o que é
-  feito primeiro. Para fazer uma parte antes, ponha `( )` no ramo;
-- o `=` entra num vão, uma única vez, e separa os dois lados. Ele pode ser o primeiro sinal colocado;
-- toque num **nó** (um número ou um ramo) para aplicar `−x √ ∛ ! |x| ⌊x⌋ ⌈x⌉`, trocar o operador, pôr
-  `( )` ou removê-lo. Os sinais também podem ser arrastados de um vão para outro;
-- cada nó mostra o valor calculado na hora, e a fórmula aparece em texto e em LaTeX.
+- arraste um sinal da paleta até o **espaço entre dois números**. No celular também dá para tocar no
+  espaço e depois no sinal;
+- `+ − × ÷ xʸ` ligam dois números, `√ ∛ −x` vão antes de um número ou de um parêntese aberto, e `!` vai
+  depois;
+- parênteses, módulo, piso e teto são **blocos separados**: um abre e outro fecha, e cada um entra no
+  espaço que o jogador escolher;
+- o `=` entra uma única vez e separa os dois lados. A conta segue a precedência usual: `xʸ`, depois
+  `× ÷`, depois `+ −`;
+- para mudar um sinal de lugar, arraste-o. Para tirar, arraste-o para fora da conta, ou toque nele e
+  no `✕`;
+- logo abaixo da conta fica o **LaTeX**, sempre visível, com os espaços ainda vazios marcados por `□`.
+  Embaixo dele aparecem os valores dos dois lados, como `6 = 6 ✓`.
+
+A árvore da expressão continua no app, mas só como apoio: no computador ela fica num painel lateral, e
+no celular abre numa folha pelo botão de árvore no topo.
 
 | Nível | Operadores | Tempo |
 |---|---|---|
@@ -44,49 +53,50 @@ A expressão é montada como uma **árvore que cresce para cima**, a partir dos 
 | Avançado | + − × ÷ ( ) √ ! \|x\| | 60 s |
 | Difícil | + − × ÷ ( ) \|x\| | 75 s |
 
-No desktop, `Enter` verifica, `Esc` pula, `Tab` alterna a seleção, `Ctrl+Z` desfaz e `+ - * / ^ = ! ( )`
-aplicam operadores.
+No computador, as setas movem o cursor entre os espaços. `+ - * / ^ = ( ) | [ ] { } !` inserem os
+sinais, e `r`, `c` e `n` inserem `√`, `∛` e `−x`. `Backspace` apaga, `Ctrl+Z` desfaz, `Enter` verifica,
+`Esc` pula e `H` pede uma dica.
 
-## Requisitos do enunciado
+## Trabalho 2: requisitos
 
-Cada linha diz como o requisito foi atendido e onde ele está no código. Em "Tela", a captura abre ao
-clicar, com o tema claro à esquerda e o escuro à direita.
-
-### Características do jogo
+Cada linha diz como o requisito foi atendido e onde ele está no código. A captura abre ao clicar.
 
 | Requisito | Como foi feito | Código | Tela |
 |---|---|---|---|
-| Níveis Fácil, Intermediário, Avançado e Difícil, cada um com os seus operadores | O enum `Level` define os binários, os unários, o tempo e os pontos de cada nível. A paleta só mostra os operadores do nível, e o avaliador recusa os outros. | [level.dart](lib/features/game/domain/level.dart), [operator_palette.dart](lib/features/game/presentation/operator_palette.dart) | <details><summary>ver tela</summary><img src="docs/img/niveis.png" width="480" alt="Escolha do nível"></details> |
-| Base ⌊x⌋, teto ⌈x⌉ e módulo \|x\| | São unários do motor, calculados com frações exatas. Base e teto só existem no Fácil, e o módulo existe em todos os níveis. | [evaluator.dart](lib/features/game/domain/evaluator.dart), [expr.dart](lib/features/game/domain/expr.dart) | |
-| Divisão com resultado não inteiro só no Fácil, com erro nos outros níveis | O avaliador trabalha com frações exatas. Fora do Fácil, uma divisão não inteira gera o erro `nonIntegerDivision`, que aparece no próprio nó, com a explicação. | [evaluator.dart](lib/features/game/domain/evaluator.dart) | |
-| Renderizador de LaTeX logo abaixo da fórmula montada | A caixa da fórmula mostra a expressão em texto e, logo abaixo, a mesma expressão renderizada pelo `flutter_math_fork`, com o código LaTeX para copiar. O LaTeX abre no botão **LATEX** da caixa, e o app lembra a escolha. Veja [por que fica assim](#latex-no-botão-da-caixa-da-fórmula). | [formula_panel.dart](lib/features/game/presentation/formula_panel.dart), [format.dart](lib/features/game/domain/format.dart) | <details><summary>ver tela</summary><img src="docs/img/jogo.png" width="480" alt="Jogo com a árvore montada e o LaTeX aberto"></details> |
-| Interface da tela principal única | A expressão é uma árvore que cresce para cima a partir dos dígitos, com o valor de cada ramo ao lado. Veja [por que uma árvore](#a-expressão-como-árvore). | [tree_view.dart](lib/features/game/presentation/tree_view.dart), [board.dart](lib/features/game/domain/board.dart) | <details><summary>ver tela</summary><img src="docs/img/jogo.png" width="480" alt="Árvore da expressão"></details> |
-| Precedência do original e expressões compostas | A cada sinal colocado, os blocos são reorganizados pela precedência, e `( )` num ramo faz essa parte antes. Os unários podem ser empilhados (`−−2`, `3!!`) e postos entre outros sinais, tocando no nó de dentro. | [expr.dart](lib/features/game/domain/expr.dart), [board.dart](lib/features/game/domain/board.dart), [precedence_test.dart](test/precedence_test.dart) | |
-| O `=` pode ser colocado logo no início | O `=` entra em qualquer vão livre antes das ligações, e as ligações não podem atravessá-lo. | [board.dart](lib/features/game/domain/board.dart) | |
+| Ser diferente do Emplake original | O visual de planta técnica, os seis modos de jogo, a árvore ao lado da conta, os valores em tempo real, as dicas em escada e o catálogo verificado não existem no original. Veja [o que vai além do pedido](#o-que-vai-além-do-pedido). | | <details><summary>ver tela</summary><img src="docs/img/desktop_jogo.png" width="640" alt="Jogo no computador"></details> |
+| Montar a fórmula como no original, arrastando as operações para os espaços entre os números | A conta é uma faixa de blocos: os dígitos ficam fixos, e cada espaço entre dois blocos aceita um sinal. Durante o arraste, os espaços se abrem e se destacam. Um drop inválido não muda nada e explica o motivo. | [strip.dart](lib/features/game/domain/strip.dart), [strip_view.dart](lib/features/game/presentation/strip_view.dart), [operator_palette.dart](lib/features/game/presentation/operator_palette.dart) | <details><summary>ver tela</summary><img src="docs/img/jogo.png" width="300" alt="Conta montada na faixa"></details> |
+| LaTeX com a divisão como `n/m`, sem `\frac` | A divisão sai como `a / b`, e os parênteses são só os necessários. Módulo, piso e teto usam `\lvert \rvert`, `\lfloor \rfloor` e `\lceil \rceil`. | [format.dart](lib/features/game/domain/format.dart), [formula_panel.dart](lib/features/game/presentation/formula_panel.dart) | <details><summary>ver tela</summary><img src="docs/img/resultado.png" width="300" alt="LaTeX da conta e da folha de resultado"></details> |
+| Usar `isExprTrue` (opcional) | O arquivo do professor foi copiado sem alterações. Quando a conta usa só o que ele entende (sem módulo, piso, teto nem divisão não inteira) e fica dentro dos limites dele, o `isExprTrue` é quem decide se a igualdade é verdadeira. Nos outros casos, decide o avaliador do app. Um teste roda os dois avaliadores em todo o catálogo e compara os resultados. | [expression_compiler.dart](lib/features/game/domain/expression_compiler.dart), [compiler_check.dart](lib/features/game/domain/compiler_check.dart), [compiler_parity_test.dart](test/compiler_parity_test.dart) | |
+| Login com e-mail e senha ou Google, pelo Firebase, na mesma tela que cria contas | A tela usa o `SignInScreen` do `firebase_ui_auth`, que tem o link **Inscrever-se** para criar a conta ali mesmo. A Google passa pelo fluxo do próprio pacote, com um botão no estilo do app. | [login_page.dart](lib/features/auth/login_page.dart) | <details><summary>ver tela</summary><img src="docs/img/login.png" width="300" alt="Tela de login"><img src="docs/img/desktop_login.png" width="640" alt="Tela de login no computador"></details> |
+| Usar o app sem fazer login | **Continuar como convidado**, na tela de login, e o toque na capa entram com uma conta anônima do Firebase. O convidado pode criar a conta depois sem perder nada. | [guest.dart](lib/features/auth/guest.dart), [cover_page.dart](lib/features/cover/cover_page.dart) | <details><summary>ver tela</summary><img src="docs/img/capa.png" width="300" alt="Capa"></details> |
+| Nomes da equipe na tela de login | O cartão **Equipe**, ao lado do formulário no computador e abaixo dele no celular. | [login_page.dart](lib/features/auth/login_page.dart) | <details><summary>ver tela</summary><img src="docs/img/login.png" width="300" alt="Cartão da equipe"></details> |
+| Escolha do idioma por bandeiras na tela de login, com pelo menos 23 idiomas e um pacote de i18n | O botão com a bandeira atual abre uma grade com as 23 bandeiras e o nome de cada idioma escrito nele mesmo: folha no celular, diálogo no computador. São ar, bn, zh, de, en, fil, fr, hi, id, it, jv, ja, ko, ml, pnb (panjabi ocidental), pl, pt, ru, es, ta, tr, ur e vi, cada um com os 438 textos do app, gerados pelo `flutter gen-l10n` (`flutter_localizations` + `intl`). As bandeiras vêm do `country_flags`. | [bp_widgets.dart](lib/core/widgets/bp_widgets.dart), [lib/l10n/](lib/l10n/), [tool/l10n/](tool/l10n/), [gen_arb.py](tool/gen_arb.py) | <details><summary>ver tela</summary><img src="docs/img/idiomas.png" width="300" alt="Grade com as 23 bandeiras"></details> |
+| Idiomas escritos da direita para a esquerda | Em árabe, urdu e panjabi ocidental, toda a interface espelha: barra, cartões, cabeçalhos e campos do login. A placa, a conta, o LaTeX, a paleta e a árvore continuam da esquerda para a direita, como se escreve matemática. | [game_page.dart](lib/features/game/presentation/game_page.dart), [l10n_fallback.dart](lib/core/l10n_fallback.dart) | <details><summary>ver tela</summary><img src="docs/img/login_ar.png" width="300" alt="Login em árabe"><img src="docs/img/jogo_ar.png" width="300" alt="Jogo em árabe"></details> |
+| Botão de conta com o e-mail do usuário e a opção de sair | O avatar no topo das telas abre um menu com o nome, o e-mail e o provedor, **Ver perfil** e **Sair**. Para o convidado, o menu também tem **Criar conta**, e sair avisa que o progresso se perde. | [account_button.dart](lib/features/auth/account_button.dart), [guest.dart](lib/features/auth/guest.dart) | <details><summary>ver tela</summary><img src="docs/img/conta.png" width="300" alt="Menu da conta"></details> |
+| Configurações de tema, tamanho e tipo da fonte e cor semente | Guia Aparência: Sistema, Claro ou Escuro; seis cores prontas e um seletor livre; cinco fontes; tamanho de 80% a 140%. | [settings_page.dart](lib/features/settings/settings_page.dart), [seed_color_dialog.dart](lib/features/settings/seed_color_dialog.dart), [app_theme.dart](lib/core/theme/app_theme.dart) | <details><summary>ver tela</summary><img src="docs/img/config_aparencia.png" width="480" alt="Guia Aparência"><img src="docs/img/cor_semente.png" width="480" alt="Seletor de cor semente"></details> |
+| `flutter_riverpod` | O `GameController` (um `Notifier`) guarda a partida: a faixa, o cursor, o histórico para desfazer, o relógio, as dicas e a pausa. Outros providers cuidam de configurações, perfil, catálogo, Aventura e Desafios. | [game_controller.dart](lib/features/game/application/game_controller.dart), [settings_controller.dart](lib/features/settings/settings_controller.dart) | |
+| `go_router` | Rotas declarativas com `StatefulShellRoute.indexedStack` e redirecionamento para o login quando não há usuário. | [router.dart](lib/core/router.dart) | |
+| Uma animação | Ao verificar, os sinais saem da conta e voam de volta aos seus botões na paleta. Os espaços também se abrem durante o arraste, a folha de resultado sobe da base e a capa monta uma conta sozinha. | [fly_back_overlay.dart](lib/features/game/presentation/fly_back_overlay.dart), [strip_view.dart](lib/features/game/presentation/strip_view.dart), [cover_page.dart](lib/features/cover/cover_page.dart) | <details><summary>ver tela</summary><img src="docs/img/capa.png" width="300" alt="Capa animada"></details> |
+| Ler o Firestore com `FutureBuilder` | Os `FutureBuilder` ficam no sorteio do número (que lê os resolvidos para não repetir), no histórico e no cumprimento da tela inicial. O indicador de progresso é o `hexagonDots` do `loading_animation_widget`. | [new_game_page.dart](lib/features/game/presentation/new_game_page.dart), [solved_page.dart](lib/features/history/solved_page.dart), [mode_page.dart](lib/features/setup/mode_page.dart), [firestore_repository.dart](lib/data/firestore_repository.dart) | <details><summary>ver tela</summary><img src="docs/img/resolvidos.png" width="480" alt="Histórico de resolvidos"></details> |
+| Botão de ajuda | O último item da barra inferior abre a Ajuda por cima da tela, com as guias Jogar, Operadores e Pontos. O relógio pausa enquanto ela está aberta. | [app_shell.dart](lib/features/shell/app_shell.dart), [help_page.dart](lib/features/help/help_page.dart) | <details><summary>ver tela</summary><img src="docs/img/ajuda.png" width="300" alt="Ajuda"></details> |
+| Adaptação a celular e web, responsiva | Abaixo de 600 px, tudo em uma coluna, e telas baixas rolam. De 600 a 1023 px, uma coluna centrada. A partir de 1024 px, a árvore vai para o painel lateral. Em celulares estreitos, de 320 px, o título encolhe para o número da placa caber inteiro. | [game_page.dart](lib/features/game/presentation/game_page.dart), [bp_widgets.dart](lib/core/widgets/bp_widgets.dart) | <details><summary>ver tela</summary><img src="docs/img/desktop_jogo.png" width="640" alt="Computador, tema claro"><img src="docs/img/desktop_jogo_escuro.png" width="640" alt="Computador, tema escuro"></details> |
+| Código no GitHub e app publicado na web | Repositório no GitHub e app no Firebase Hosting, em <https://emplake.web.app>. | [firebase.json](firebase.json) | |
+| Usabilidade | As mudanças do Trabalho 2 vieram da avaliação: a conta por extenso no lugar da árvore, o LaTeX sempre à vista, os parênteses em blocos separados e o RTL. Veja [as decisões de design](#decisões-de-design). | | <details><summary>ver tela</summary><img src="docs/img/erro.png" width="300" alt="Igualdade falsa, com os valores de cada lado"></details> |
 
-### Características do aplicativo
+## Trabalho 1: requisitos que continuam valendo
 
-| Requisito | Como foi feito | Código | Tela |
-|---|---|---|---|
-| Som opcional | Os efeitos e a música começam **desligados**. O botão de som fica no topo de todas as telas, e a guia Jogo das configurações separa efeitos, música e vibração. | [settings_controller.dart](lib/features/settings/settings_controller.dart), [sound_service.dart](lib/core/audio/sound_service.dart) | <details><summary>ver tela</summary><img src="docs/img/config_jogo.png" width="480" alt="Configurações de jogo e som"></details> |
-| Uso pela web | Publicado no Firebase Hosting em <https://emplake.web.app>. | [firebase.json](firebase.json) | <details><summary>ver tela</summary><img src="docs/img/desktop_jogo.png" width="640" alt="Jogo no navegador do computador"></details> |
-| Login com `firebase_ui_auth`, por e-mail e senha ou pela Google, no plano Spark | A tela de login usa o `SignInScreen` do `firebase_ui_auth` com e-mail e senha. A Google passa pelo fluxo do próprio pacote (`AuthFlowBuilder<OAuthController>` com `GoogleProvider`), com um botão desenhado no estilo do app. Veja [por que o login não é a primeira tela](#o-login-não-é-a-primeira-tela). | [login_page.dart](lib/features/auth/login_page.dart) | <details><summary>ver tela</summary><img src="docs/img/login.png" width="480" alt="Tela de login"></details> |
-| Nomes dos integrantes na página de login | O cartão **Equipe**, abaixo do formulário. | [login_page.dart](lib/features/auth/login_page.dart) | <details><summary>ver tela</summary><img src="docs/img/login.png" width="480" alt="Cartão da equipe na tela de login"></details> |
-| Escolha do idioma na página de login, com bandeiras | Botões PT, EN e ES com bandeiras do pacote `country_flags`, no topo da tela de login. | [login_page.dart](lib/features/auth/login_page.dart), [bp_widgets.dart](lib/core/widgets/bp_widgets.dart) | <details><summary>ver tela</summary><img src="docs/img/login_en.png" width="240" alt="Tela de login em inglês"></details> |
-| Todos os textos traduzidos com `flutter_localizations` | Os mais de 400 textos do app estão em português, inglês e espanhol, em arquivos ARB gerados pelo `flutter gen-l10n`. As telas do `firebase_ui_auth` usam o `firebase_ui_localizations`. | [lib/l10n/](lib/l10n/), [l10n.yaml](l10n.yaml), [gen_arb.py](tool/gen_arb.py) | <details><summary>ver tela</summary><img src="docs/img/login_en.png" width="240" alt="Tela de login em inglês"></details> |
-| Navigation bar inferior com `curved_navigation_bar`, em todas as páginas depois do login, com ícone de configurações | A barra fica numa `StatefulShellRoute` do go_router, então acompanha todas as páginas. Ela tem Início, Resolvidos, Jogo e Configurações, e a Ajuda separada por um traço. | [app_shell.dart](lib/features/shell/app_shell.dart), [router.dart](lib/core/router.dart) | <details><summary>ver tela</summary><img src="docs/img/inicio.png" width="480" alt="Tela inicial com a barra curva"></details> |
-| Configurações de tema claro ou escuro, tamanho da fonte, tipo da fonte e cor semente | Na guia Aparência: Sistema, Claro ou Escuro; seis cores prontas e um seletor livre para a cor semente; cinco fontes; tamanho de 80% a 140%. Todo o tema é derivado da cor semente. | [settings_page.dart](lib/features/settings/settings_page.dart), [seed_color_dialog.dart](lib/features/settings/seed_color_dialog.dart), [app_theme.dart](lib/core/theme/app_theme.dart) | <details><summary>ver tela</summary><img src="docs/img/config_aparencia.png" width="480" alt="Guia Aparência"><img src="docs/img/cor_semente.png" width="480" alt="Seletor de cor semente"></details> |
-| Tema padrão do dispositivo no início | O tema começa em **Sistema** e segue o modo claro ou escuro do aparelho até o jogador escolher outro. | [settings_controller.dart](lib/features/settings/settings_controller.dart) | <details><summary>ver tela</summary><img src="docs/img/capa.png" width="480" alt="Capa no tema claro e no escuro"></details> |
-| Voltar à mesma página ao reabrir, com `SharedPreferences` | O router grava a última página visitada e a reabre na inicialização. A partida em andamento também é gravada e volta pausada, com a árvore, o relógio e as dicas como estavam. | [router.dart](lib/core/router.dart), [prefs.dart](lib/core/prefs.dart), [game_controller.dart](lib/features/game/application/game_controller.dart) | |
-| `flutter_riverpod` para gerenciar o estado | O `GameController` (um `Notifier`) guarda a partida inteira: árvore, seleção, histórico para desfazer, relógio, dicas e pausa. Outros providers cuidam das configurações, do perfil, do catálogo, da Aventura e dos Desafios. | [game_controller.dart](lib/features/game/application/game_controller.dart), [settings_controller.dart](lib/features/settings/settings_controller.dart), [firestore_repository.dart](lib/data/firestore_repository.dart) | |
-| `go_router` para as rotas | Rotas declarativas com `StatefulShellRoute.indexedStack`, que mantém o estado de cada aba, e redirecionamento para o login quando não há usuário. | [router.dart](lib/core/router.dart) | |
-| Uma animação | Ao verificar, os operadores saem da árvore e voam de volta aos seus botões na paleta. A árvore também anima cada ligação, a folha de resultado sobe da base da tela e a capa tem uma árvore animada. | [fly_back_overlay.dart](lib/features/game/presentation/fly_back_overlay.dart), [tree_view.dart](lib/features/game/presentation/tree_view.dart) | <details><summary>ver animação</summary><img src="docs/img/jogada.gif" width="300" alt="Operadores voltando aos botões"></details> |
-| Ler e escrever no Firestore com `FutureBuilder` e um indicador de progresso diferente do padrão | O repositório lê e grava perfil, resolvidos, pulados e a placa do dia. Os `FutureBuilder` ficam no sorteio do número, no histórico de resolvidos e no cumprimento da tela inicial. O indicador é o `hexagonDots` do pacote `loading_animation_widget`. | [firestore_repository.dart](lib/data/firestore_repository.dart), [new_game_page.dart](lib/features/game/presentation/new_game_page.dart), [solved_page.dart](lib/features/history/solved_page.dart), [bp_widgets.dart](lib/core/widgets/bp_widgets.dart) | <details><summary>ver tela</summary><img src="docs/img/resolvidos.png" width="480" alt="Histórico de resolvidos"></details> |
-| Cada usuário com a sua conta e pontuação, com login pela Google | O documento `users/{uid}` guarda pontos, resolvidos por nível, conquistas, sequência de dias, recordes e avatar. As regras do Firestore só deixam cada jogador ler e escrever os próprios dados. | [firestore_repository.dart](lib/data/firestore_repository.dart), [firestore.rules](firestore.rules) | <details><summary>ver tela</summary><img src="docs/img/config_jogador.png" width="480" alt="Guia Jogador com as estatísticas"></details> |
-| Guardar os números resolvidos e sortear só os não resolvidos | Cada acerto grava `users/{uid}/solved/{nível_número}`. Antes de sortear, o app lê os resolvidos do nível e os tira do sorteio. Quando todos acabam, ele avisa. | [firestore_repository.dart](lib/data/firestore_repository.dart), [catalog_provider.dart](lib/features/game/application/catalog_provider.dart) | <details><summary>ver tela</summary><img src="docs/img/resolvidos.png" width="480" alt="Histórico de resolvidos"></details> |
-| Pular um número difícil | O botão **PULAR** (ou `Esc`) pergunta se o jogador quer ver uma solução. Se não quiser, nada é revelado, e o número volta ao sorteio em outro dia. | [skip_dialog.dart](lib/features/game/presentation/skip_dialog.dart), [game_page.dart](lib/features/game/presentation/game_page.dart) | <details><summary>ver tela</summary><img src="docs/img/pular.png" width="480" alt="Diálogo de pular"></details> |
-| Botão de ajuda na barra inferior, com `showDialog` ou algo semelhante | O último item da barra abre a Ajuda num diálogo (`showGeneralDialog`), com as guias Jogar, Operadores e Pontos. O relógio pausa enquanto ela está aberta. | [app_shell.dart](lib/features/shell/app_shell.dart), [help_page.dart](lib/features/help/help_page.dart) | <details><summary>ver tela</summary><img src="docs/img/ajuda.png" width="480" alt="Ajuda"></details> |
-| Adaptação a celular, computador e web de vários tamanhos | A partir de 1024 px, a árvore fica à esquerda, e a fórmula e a paleta à direita. No celular, tudo empilha. As outras telas limitam a largura do conteúdo e reorganizam colunas. | [game_page.dart](lib/features/game/presentation/game_page.dart), [bp_widgets.dart](lib/core/widgets/bp_widgets.dart) | <details><summary>ver tela</summary><img src="docs/img/desktop_jogo.png" width="640" alt="Jogo no desktop, tema claro"><img src="docs/img/desktop_jogo_escuro.png" width="640" alt="Jogo no desktop, tema escuro"></details> |
+| Requisito | Como foi feito | Código |
+|---|---|---|
+| Níveis Fácil, Intermediário, Avançado e Difícil, cada um com os seus operadores | O enum `Level` define os sinais, o tempo e os pontos de cada nível. A paleta só mostra os sinais do nível, e o avaliador recusa os outros. | [level.dart](lib/features/game/domain/level.dart) |
+| Base ⌊x⌋, teto ⌈x⌉ e módulo \|x\| | Unários calculados com frações exatas. Base e teto só existem no Fácil; o módulo existe em todos os níveis. | [evaluator.dart](lib/features/game/domain/evaluator.dart) |
+| Divisão não inteira só no Fácil | Fora do Fácil, uma divisão com resto gera o erro `nonIntegerDivision`, com o sinal destacado na conta. | [evaluator.dart](lib/features/game/domain/evaluator.dart) |
+| Precedência do original e o `=` em qualquer momento | A faixa é lida por um parser de descida recursiva com a precedência usual, e `^` associa à direita. O `=` pode ser o primeiro sinal colocado. | [strip.dart](lib/features/game/domain/strip.dart), [strip_test.dart](test/strip_test.dart) |
+| Som opcional, desligado no começo | Os efeitos e a música começam desligados. O botão de som fica no topo das telas. | [sound_service.dart](lib/core/audio/sound_service.dart) |
+| Barra inferior com `curved_navigation_bar` | Início, Resolvidos, Jogo, Configurações e, separada por um traço, a Ajuda. | [app_shell.dart](lib/features/shell/app_shell.dart) |
+| Tema do dispositivo no início | O tema começa em **Sistema**. | [settings_controller.dart](lib/features/settings/settings_controller.dart) |
+| Voltar à mesma página ao reabrir, com `SharedPreferences` | O router grava a última página, e a partida em andamento volta pausada, como estava. | [router.dart](lib/core/router.dart), [prefs.dart](lib/core/prefs.dart) |
+| Conta e pontuação por usuário; números resolvidos fora do sorteio | `users/{uid}` guarda pontos, conquistas, sequência de dias e avatar, e `users/{uid}/solved` guarda os resolvidos. As regras do Firestore só deixam cada jogador ler e escrever os próprios dados. | [firestore_repository.dart](lib/data/firestore_repository.dart), [firestore.rules](firestore.rules) |
+| Pular um número difícil | **Pular** (ou `Esc`) pergunta se o jogador quer ver uma solução. Se não quiser, nada é revelado. | [skip_dialog.dart](lib/features/game/presentation/skip_dialog.dart) |
 
 ## O que vai além do pedido
 
@@ -96,115 +106,96 @@ clicar, com o tema claro à esquerda e o escuro à direita.
 
 - **Seis modos de jogo.** Aleatório e Específico, como no original, e mais quatro:
   - **Aventura:** as 150 placas numa trilha, do Fácil ao Difícil, com até 3 estrelas por fase. As 10
-    primeiras fases não têm relógio, para quem está começando aprender os operadores sem pressão.
+    primeiras fases não têm relógio.
   - **Desafios:** *Contra o relógio*, com 3 minutos para a partida inteira, e *Com restrição*, em que
-    cada placa traz uma regra extra (sem um operador, com um operador obrigatório ou com o `=` fixo) e o
-    jogador tem 3 vidas.
-  - **Placa do dia:** a mesma placa para todo mundo, sem repetir até o ciclo acabar. Depois de jogar,
-    aparece quanto tempo levou, a comparação com os outros jogadores e um resultado para compartilhar
-    que não revela a solução.
-  - **Educacional:** 12 lições, uma por operador, com uma placa resolvida passo a passo e outra para
+    cada placa traz uma regra extra e o jogador tem 3 vidas.
+  - **Placa do dia:** a mesma placa para todo mundo. Depois de jogar, aparece quanto tempo levou, a
+    comparação com os outros jogadores e um resultado para compartilhar que não revela a solução.
+  - **Educacional:** 12 lições, uma por operador, com uma placa montada passo a passo e outra para
     praticar.
-- **Catálogo verificado.** Todas as placas têm solução conferida pelo próprio motor do jogo, com a
-  dificuldade calculada por um solver. No modo Específico, o solver diz em que níveis o número digitado
-  tem solução.
-- **Dicas em escada.** A 1ª dica mostra onde vai o `=`, a 2ª mostra uma ligação e a 3ª revela a solução.
-  Cada dica reduz os pontos.
-- **Valores em tempo real** em cada ramo da árvore. Quem joga sem eles ganha 25% a mais.
-- **Conquistas e dias seguidos.** São 8 conquistas, e o ícone de fogo da tela inicial conta os dias
-  seguidos em que o jogador resolveu alguma placa.
-- **Modo convidado.** Dá para jogar sem criar conta e criar a conta depois sem perder o progresso.
-- **Avatar.** Cada jogador monta o seu robô.
-- **Tutorial da primeira partida**, um passo a passo que aponta onde tocar e pode ser refeito nas
-  configurações.
+- **Catálogo verificado.** Todas as placas têm solução conferida pelo motor do jogo, com a dificuldade
+  calculada por um solver. No modo Específico, o solver diz em que níveis o número tem solução.
+- **Dicas em escada.** A 1ª mostra onde vai o `=`, a 2ª mostra um sinal e o seu lugar, e a 3ª revela a
+  solução. Cada dica reduz os pontos.
+- **Valores em tempo real** dos dois lados do `=`. Quem joga sem eles ganha 25% a mais.
+- **Árvore da conta** ao lado, só para leitura, para quem quer ver o que é calculado primeiro.
+- **Conquistas, dias seguidos, avatar e tutorial da primeira partida.**
 - **Acessibilidade:** rótulos para leitor de tela, opção de reduzir animações e controle completo pelo
-  teclado no desktop.
+  teclado no computador.
 
 <details>
 <summary>Mais telas</summary>
 
-| Aventura | Desafios | Com restrição |
+| Tutorial | Pular | Resultado |
 |---|---|---|
-| <img src="docs/img/aventura.png" width="300" alt="Aventura"> | <img src="docs/img/desafios.png" width="300" alt="Desafios"> | <img src="docs/img/restricao.png" width="300" alt="Desafio com restrição"> |
+| <img src="docs/img/tutorial.png" width="260" alt="Tutorial"> | <img src="docs/img/pular.png" width="260" alt="Diálogo de pular"> | <img src="docs/img/resultado.png" width="260" alt="Folha de resultado"> |
 
-| Educacional | Tutorial | Avatar |
+| Aventura | Desafios | Educacional |
 |---|---|---|
-| <img src="docs/img/licoes.png" width="300" alt="Lições"> | <img src="docs/img/tutorial.png" width="300" alt="Tutorial"> | <img src="docs/img/avatar.png" width="300" alt="Avatar"> |
+| <img src="docs/img/aventura.png" width="260" alt="Aventura"> | <img src="docs/img/desafios.png" width="260" alt="Desafios"> | <img src="docs/img/licoes.png" width="260" alt="Lições"> |
 
-| Resultado | Início no desktop |
+| Avatar | Início no computador |
 |---|---|
-| <img src="docs/img/resultado.png" width="300" alt="Folha de resultado"> | <img src="docs/img/desktop_inicio.png" width="480" alt="Início no desktop"> |
+| <img src="docs/img/avatar.png" width="260" alt="Avatar"> | <img src="docs/img/desktop_inicio.png" width="480" alt="Início no computador"> |
 
 </details>
 
 ## Decisões de design
 
-### A expressão como árvore
+### A conta por extenso, com a árvore ao lado
 
-No original, os operadores são arrastados para uma linha. Aqui, cada ligação entre dois blocos cria um
-nó acima deles, e a árvore segue a mesma precedência do original: `xʸ` primeiro, depois `×` e `÷`, e por
-último `+` e `−`. Os unários valem só para o número ou ramo em que foram postos. A cada sinal colocado, a
-árvore se reorganiza e mostra o que é calculado primeiro, e o jogador vê o valor de cada ramo enquanto
-monta. Seguindo a dica do enunciado, o `=` pode ser o primeiro sinal colocado.
+No Trabalho 1, a conta era uma árvore que crescia a partir dos dígitos. Ela mostrava bem a precedência,
+mas a avaliação mostrou que quem chegava ao jogo não entendia o que fazer: a árvore não se parece com
+nada que as pessoas já conhecem. No Trabalho 2, a conta voltou a ser uma linha, como no original e como
+se escreve no papel, e a árvore virou um apoio. No computador há espaço para ela num painel lateral; no
+celular, ela abre por um botão.
+
+### LaTeX sempre visível
+
+O LaTeX ficava atrás de um botão para poupar espaço no celular. Como a conta agora é uma linha, sobrou
+espaço, e o LaTeX fica fixo logo abaixo dela, grande e com o contraste do tema. Os espaços vazios
+aparecem como `□`, então a conta já se lê antes de estar completa.
+
+### Parênteses em blocos separados
+
+Um bloco `( )` único obrigava o jogador a escolher o trecho antes de colocá-lo, o que não combina com o
+arraste. Com `(` e `)` separados, cada um vai para um espaço, como se escreve à mão. Módulo, piso e teto
+seguem a mesma regra. Se um fica sem par, o botão Verificar diz qual falta fechar.
+
+### 23 idiomas e escrita da direita para a esquerda
+
+Os textos em português, inglês e espanhol ficam no [gen_arb.py](tool/gen_arb.py), e os outros 20
+idiomas em [tool/l10n/](tool/l10n/), um arquivo por idioma. O gerador junta tudo nos ARB e avisa quando
+falta um texto ou quando um texto perde um marcador como `{n}`. O javanês e o panjabi ocidental não
+existem nas traduções prontas do Flutter, então usam as do indonésio e do urdu para os textos do
+sistema, como os do seletor de data. Nas línguas da direita para a esquerda, os números e a matemática
+continuam da esquerda para a direita.
 
 ### O login não é a primeira tela
 
-Pedir conta antes da primeira partida faz muita gente desistir. Por isso, tocar na capa já entra como
-convidado, com um login anônimo do Firebase que guarda o progresso. O app sugere criar a conta em
-momentos de valor, como a primeira conquista, e a conta criada depois mantém tudo o que o convidado fez.
-
-A tela de login continua completa, com e-mail e senha, Google, os nomes da equipe e a escolha de idioma
-com bandeiras. Ela abre pelo link **"Já tem conta? Entrar"** na capa e depois do botão **Sair**, na guia
-Jogador das configurações. Quem ainda não entrou também chega a ela direto por
+Pedir conta antes da primeira partida faz muita gente desistir. Tocar na capa já entra como convidado,
+e o app sugere criar a conta em momentos de valor, como a primeira conquista. A tela de login abre pelo
+link **Já tem conta? Entrar** na capa, pelo **Sair** do menu da conta e direto em
 <https://emplake.web.app/login>.
-
-### LaTeX no botão da caixa da fórmula
-
-No celular, a árvore, a fórmula e a paleta já ocupam a tela inteira. Com o LaTeX sempre visível, a
-paleta ficaria abaixo da dobra. Por isso, o LaTeX fica dentro da caixa da fórmula, logo abaixo da
-expressão em texto, e abre com um toque no botão **LATEX**. O app lembra a escolha, então quem deixa
-aberto continua vendo o LaTeX em todas as partidas. A folha de resultado também tem o botão, para ver o
-LaTeX da igualdade final.
 
 ### Um catálogo em vez de números aleatórios
 
-Muitos números de quatro dígitos não têm solução no Difícil. Sortear qualquer número faria o jogador
-perder tempo com placas impossíveis. O jogo sorteia de um catálogo de 150 placas, todas com solução
-verificada, distribuídas por nível e dificuldade. O catálogo inteiro está documentado, placa por placa,
-em [docs/catalogo/](docs/catalogo/README.md).
-
-### Referências do Duolingo
-
-A trilha da Aventura, a escada do Contra o relógio, as vidas do Com restrição, os dias seguidos e o
-resultado compartilhável da placa do dia vêm de padrões que o Duolingo usa para fazer as pessoas
-voltarem. Os motivos de cada regra estão em [docs/modos.md](docs/modos.md).
-
-### A Ajuda como diálogo
-
-A Ajuda abre por cima da partida, sem tirar o jogador do jogo, e o relógio pausa enquanto ela está
-aberta. A guia aberta depende da tela: no jogo, ela começa em Jogar, e no histórico, em Pontos.
-
-### Som desligado no começo
-
-O enunciado aponta o som automático do original como um erro de usabilidade. Aqui, os efeitos e a
-música começam desligados e se ligam juntos no botão do topo.
+Muitos números de quatro dígitos não têm solução no Difícil. O jogo sorteia de um catálogo de 150
+placas, todas com solução verificada. O catálogo está documentado, placa por placa, em
+[docs/catalogo/](docs/catalogo/README.md).
 
 ### Fontes que combinam com o tema
 
 O visual imita uma planta técnica, com grade, traços finos e letras de desenho técnico. As cinco fontes
 oferecidas (IBM Plex Mono, JetBrains Mono, Space Mono, IBM Plex Sans e Space Grotesk) mantêm esse estilo.
-Uma fonte como Garamond quebraria o visual.
 
 ### Flutter 3.50 e material_ui
 
-O app roda no Flutter 3.50 (Dart 3.14). A migração para os pacotes `material_ui` e `cupertino_ui`
-(`dart fix --apply --code=migrate_design_widgets`) foi feita na branch `migra-flutter-3-50`, mas ficou
-fora da `main`: o `firebase_ui_auth`, exigido para o login, ainda usa `package:flutter/material.dart`.
-No 3.50, essa biblioteca é uma cópia separada do Material, então os widgets do pacote não encontram o
-tema nem as traduções do app, e o formulário de login quebra. O `curved_navigation_bar`, o
-`flutter_math_fork`, o `loading_animation_widget` e o `country_flags` também ainda usam a biblioteca
-antiga. Como ela só está descontinuada, sem data de remoção, a `main` segue com ela até esses pacotes
-migrarem.
+O app roda no Flutter 3.50 (Dart 3.14). A migração para os pacotes `material_ui` e `cupertino_ui` foi
+feita na branch `migra-flutter-3-50`, mas ficou fora da `main`: o `firebase_ui_auth`, exigido para o
+login, ainda usa `package:flutter/material.dart`, e no 3.50 os widgets dele não encontrariam o tema nem
+as traduções do app. A `main` segue com a biblioteca antiga, que só está descontinuada, até esses
+pacotes migrarem.
 
 ## Mais documentação
 
@@ -218,3 +209,7 @@ migrarem.
 
 O Emplake foi concebido pelo Prof. Walter A. Carnielli, que detém os direitos do jogo. Os efeitos
 sonoros e a música foram sintetizados para este projeto.
+
+O arquivo [expression_compiler.dart](lib/features/game/domain/expression_compiler.dart), com a função
+`isExprTrue`, é do Prof. José Guimarães e vem do repositório
+[joseoliv/emplake-expressions](https://github.com/joseoliv/emplake-expressions), sem alterações.

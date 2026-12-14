@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/audio/sound_service.dart';
 import 'core/firebase_ui_labels.dart';
+import 'core/l10n_fallback.dart';
 import 'core/router.dart';
 import 'core/theme/app_theme.dart';
 import 'core/web/theme_chrome.dart';
@@ -29,6 +30,9 @@ class EmplakeApp extends ConsumerWidget {
       locale: settings.locale,
       supportedLocales: supportedLocales,
       localizationsDelegates: const [
+        BorrowedMaterialLocalizations(),
+        BorrowedCupertinoLocalizations(),
+        BorrowedWidgetsLocalizations(),
         AppLocalizations.delegate,
         AppFirebaseUILocalizationsDelegate(),
         GlobalMaterialLocalizations.delegate,

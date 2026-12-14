@@ -6,12 +6,12 @@ import '../../core/l10n_helpers.dart';
 import '../../core/theme/blueprint.dart';
 import '../../core/widgets/bp_widgets.dart';
 import '../../data/firestore_repository.dart';
+import '../auth/account_button.dart';
 import '../auth/guest.dart';
 import '../auth/login_page.dart';
 import '../avatar/avatar_page.dart';
 import '../avatar/robot_avatar.dart';
 import '../daily/daily.dart';
-import '../game/presentation/skip_dialog.dart';
 import 'account_dialogs.dart';
 import 'seed_color_dialog.dart';
 import 'settings_controller.dart';
@@ -83,23 +83,33 @@ class SettingsPage extends ConsumerWidget {
                 eyebrow: l.settingsEyebrow,
                 title: l.settingsTitle,
                 // Reset covers every tab, so it lives above them.
-                trailing: BoxIconButton(
-                  icon: Icons.restart_alt,
-                  tooltip: l.settingsReset,
-                  onPressed: () async {
-                    final ok = await showDialog<bool>(
-                      context: context,
-                      builder: (context) => AlertDialog(
-                        title: Text(l.settingsResetTitle),
-                        content: Text(l.settingsResetBody),
-                        actions: [
-                          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l.cancel)),
-                          FilledButton(onPressed: () => Navigator.of(context).pop(true), child: Text(l.settingsReset)),
-                        ],
-                      ),
-                    );
-                    if (ok == true) ctrl.resetToDefaults();
-                  },
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    BoxIconButton(
+                      icon: Icons.restart_alt,
+                      tooltip: l.settingsReset,
+                      onPressed: () async {
+                        final ok = await showDialog<bool>(
+                          context: context,
+                          builder: (context) => AlertDialog(
+                            title: Text(l.settingsResetTitle),
+                            content: Text(l.settingsResetBody),
+                            actions: [
+                              TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l.cancel)),
+                              FilledButton(
+                                onPressed: () => Navigator.of(context).pop(true),
+                                child: Text(l.settingsReset),
+                              ),
+                            ],
+                          ),
+                        );
+                        if (ok == true) ctrl.resetToDefaults();
+                      },
+                    ),
+                    const SizedBox(width: 8),
+                    const AccountButton(),
+                  ],
                 ),
               ),
             ),
@@ -125,7 +135,7 @@ class SettingsPage extends ConsumerWidget {
                   tab([
                     const _PlayerCard(),
                     const SizedBox(height: 22),
-                    section(l.languageSection, [const LanguagePicker(showNames: true)]),
+                    section(l.languageSection, [const LanguagePicker(expanded: true)]),
                   ]),
                   tab([
                     section(l.theme, [
@@ -138,7 +148,7 @@ class SettingsPage extends ConsumerWidget {
                           ])
                             Expanded(
                               child: Padding(
-                                padding: EdgeInsets.only(right: mode == ThemeMode.dark ? 0 : 6),
+                                padding: EdgeInsetsDirectional.only(end: mode == ThemeMode.dark ? 0 : 6),
                                 child: SelectTile(
                                   selected: s.themeMode == mode,
                                   onTap: () => ctrl.setThemeMode(mode),
@@ -301,7 +311,7 @@ class _SwitchRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     margin: const EdgeInsets.only(bottom: 6),
-    padding: const EdgeInsets.only(left: 12, right: 4),
+    padding: const EdgeInsetsDirectional.only(start: 12, end: 4),
     decoration: BoxDecoration(border: Border.all(color: context.bp.lineSoft)),
     child: SwitchListTile(
       contentPadding: EdgeInsets.zero,
@@ -335,21 +345,7 @@ class _PlayerCard extends ConsumerWidget {
         : [if (email.isNotEmpty) email, isGoogle ? l.providerGoogle : l.providerEmail].join(' · ');
     void openCreator() => context.go('/settings/avatar');
 
-    Future<void> signOut() async {
-      if (guest) {
-        final ok = await showChoiceDialog(
-          context,
-          title: l.guestSignOutTitle,
-          body: l.guestSignOutBody,
-          primary: l.guestCreateAccount,
-          secondary: l.guestSignOutConfirm,
-        );
-        if (ok == null || !context.mounted) return;
-        if (ok) return showLinkAccountDialog(context);
-      }
-      await resetLocalSession(ref);
-      await ref.read(firebaseAuthProvider).signOut();
-    }
+    Future<void> signOut() => signOutFlow(context, ref);
 
     Widget action(IconData icon, String label, VoidCallback onTap) => SelectTile(
       selected: false,

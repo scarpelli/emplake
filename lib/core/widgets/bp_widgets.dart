@@ -189,17 +189,61 @@ class LanguageFlag extends StatelessWidget {
   final double width;
   final double height;
 
-  static String countryFor(String lang) => switch (lang) {
-    'pt' => 'BR',
-    'es' => 'ES',
-    _ => 'US',
+  static const _countries = {
+    'ar': 'SA',
+    'bn': 'BD',
+    'zh': 'CN',
+    'de': 'DE',
+    'en': 'US',
+    'fil': 'PH',
+    'fr': 'FR',
+    'hi': 'IN',
+    'id': 'ID',
+    'it': 'IT',
+    'jv': 'ID',
+    'ja': 'JP',
+    'ko': 'KR',
+    'ml': 'IN',
+    'pnb': 'PK',
+    'pl': 'PL',
+    'pt': 'BR',
+    'ru': 'RU',
+    'es': 'ES',
+    'ta': 'IN',
+    'tr': 'TR',
+    'ur': 'PK',
+    'vi': 'VN',
   };
 
-  static String nativeName(String lang) => switch (lang) {
-    'pt' => 'Português',
-    'es' => 'Español',
-    _ => 'English',
+  static const _names = {
+    'ar': 'العربية',
+    'bn': 'বাংলা',
+    'zh': '中文',
+    'de': 'Deutsch',
+    'en': 'English',
+    'fil': 'Filipino',
+    'fr': 'Français',
+    'hi': 'हिन्दी',
+    'id': 'Bahasa Indonesia',
+    'it': 'Italiano',
+    'jv': 'Basa Jawa',
+    'ja': '日本語',
+    'ko': '한국어',
+    'ml': 'മലയാളം',
+    'pnb': 'پنجابی',
+    'pl': 'Polski',
+    'pt': 'Português',
+    'ru': 'Русский',
+    'es': 'Español',
+    'ta': 'தமிழ்',
+    'tr': 'Türkçe',
+    'ur': 'اردو',
+    'vi': 'Tiếng Việt',
   };
+
+  static String countryFor(String lang) => _countries[lang] ?? 'US';
+
+  static String nativeName(String lang) => _names[lang] ?? 'English';
 
   @override
   Widget build(BuildContext context) => CountryFlag.fromCountryCode(
@@ -208,38 +252,133 @@ class LanguageFlag extends StatelessWidget {
   );
 }
 
-class LanguagePicker extends ConsumerWidget {
-  const LanguagePicker({super.key, this.showNames = false});
+Future<void> showLanguagePicker(BuildContext context) {
+  final wide = MediaQuery.sizeOf(context).width >= 600;
+  if (wide) {
+    return showDialog<void>(
+      context: context,
+      builder: (context) => Dialog(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 640, maxHeight: 620),
+          child: const Padding(padding: EdgeInsets.all(20), child: _LanguageSheet()),
+        ),
+      ),
+    );
+  }
+  return showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
+    builder: (context) => ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.8),
+      child: const SafeArea(
+        child: Padding(padding: EdgeInsets.fromLTRB(16, 0, 16, 16), child: _LanguageSheet()),
+      ),
+    ),
+  );
+}
 
-  final bool showNames;
+class _LanguageSheet extends StatelessWidget {
+  const _LanguageSheet();
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Eyebrow(context.l10n.languageSection),
+      const SizedBox(height: 12),
+      Flexible(
+        child: SingleChildScrollView(child: LanguageGrid(onPicked: () => Navigator.of(context).pop())),
+      ),
+    ],
+  );
+}
+
+class LanguageGrid extends ConsumerWidget {
+  const LanguageGrid({super.key, this.onPicked});
+
+  final VoidCallback? onPicked;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final current = Localizations.localeOf(context).languageCode;
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        for (final locale in supportedLocales)
-          Semantics(
-            button: true,
-            selected: current == locale.languageCode,
-            label: LanguageFlag.nativeName(locale.languageCode),
-            child: SelectTile(
-              selected: current == locale.languageCode,
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-              onTap: () => ref.read(settingsProvider.notifier).setLocale(locale),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  LanguageFlag(locale.languageCode),
-                  const SizedBox(width: 8),
-                  Text(showNames ? LanguageFlag.nativeName(locale.languageCode) : locale.languageCode.toUpperCase()),
-                ],
+    return LayoutBuilder(
+      builder: (context, c) {
+        final columns = (c.maxWidth / 180).floor().clamp(2, 4);
+        final width = (c.maxWidth - (columns - 1) * 8) / columns;
+        return Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final locale in supportedLocales)
+              SizedBox(
+                width: width,
+                child: Semantics(
+                  button: true,
+                  selected: current == locale.languageCode,
+                  label: LanguageFlag.nativeName(locale.languageCode),
+                  excludeSemantics: true,
+                  child: SelectTile(
+                    selected: current == locale.languageCode,
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                    onTap: () {
+                      ref.read(settingsProvider.notifier).setLocale(locale);
+                      onPicked?.call();
+                    },
+                    child: Row(
+                      children: [
+                        LanguageFlag(locale.languageCode),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(LanguageFlag.nativeName(locale.languageCode), maxLines: 1),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
-            ),
-          ),
-      ],
+          ],
+        );
+      },
+    );
+  }
+}
+
+class LanguagePicker extends StatelessWidget {
+  const LanguagePicker({super.key, this.expanded = false});
+
+  final bool expanded;
+
+  @override
+  Widget build(BuildContext context) {
+    final code = Localizations.localeOf(context).languageCode;
+    final name = LanguageFlag.nativeName(code);
+    return Semantics(
+      button: true,
+      label: '${context.l10n.languageSection}: $name',
+      excludeSemantics: true,
+      child: SelectTile(
+        selected: false,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        onTap: () => showLanguagePicker(context),
+        child: Row(
+          mainAxisSize: expanded ? MainAxisSize.max : MainAxisSize.min,
+          children: [
+            LanguageFlag(code),
+            const SizedBox(width: 10),
+            if (expanded) Expanded(child: Text(name)) else Text(name),
+            const SizedBox(width: 6),
+            const Icon(Icons.expand_more, size: 20),
+          ],
+        ),
+      ),
     );
   }
 }

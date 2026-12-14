@@ -23,9 +23,9 @@ lib/
     web/                       cor da barra do navegador acompanhando o tema
   data/                        Firestore: perfil, resolvidos, pulados, placa do dia
   features/
-    game/domain/               motor: árvore, avaliação exata, solver, catálogo, texto e LaTeX
-    game/application/          GameController (Riverpod): seleção, desfazer, relógio, pausa, partida salva
-    game/presentation/         árvore animada, paleta, fórmula e LaTeX, folha de resultado
+    game/domain/               motor: faixa da conta e parser, avaliação exata, isExprTrue, solver, catálogo, LaTeX
+    game/application/          GameController (Riverpod): faixa, cursor, desfazer, relógio, pausa, partida salva
+    game/presentation/         faixa com arraste, paleta, LaTeX, árvore lateral, folha de resultado
     adventure/ challenges/     trilha da Aventura e Desafios (telas e recordes)
     daily/                     placa do dia, estatísticas do dia e texto para compartilhar
     educational/               lições do modo Educacional
@@ -33,10 +33,10 @@ lib/
     avatar/                    criador do robô do jogador
     auth/                      login (firebase_ui_auth), Google e modo convidado
     cover/ setup/ history/ settings/ help/ shell/
-  l10n/                        textos em pt, en e es (ARB e classes geradas)
+  l10n/                        textos nos 23 idiomas (ARB e classes geradas)
 test/                          testes do motor, do controlador, dos modos e das telas
 dev/preview_main.dart          app sem Firebase, com usuário falso, para mexer na interface
-tool/gen_arb.py                gera os três ARB a partir de uma tabela única
+tool/gen_arb.py                gera os 23 ARB: a tabela pt/en/es mais tool/l10n/<idioma>.json
 tool/gen_catalog_test.dart     mantém assets/catalog.json e gera docs/catalogo/
 docs/                          game design, catálogo documentado e imagens do README
 ```
@@ -83,10 +83,13 @@ possível salvar, e a tela de login do firebase_ui_auth só abre no app real.
 
 ## Textos e idiomas
 
-Todos os textos visíveis vêm de `lib/l10n/app_pt.arb`, `app_en.arb` e `app_es.arb`, gerados pelo
-`flutter_localizations` (`flutter gen-l10n`). A fonte dos três arquivos é a tabela em
-[`tool/gen_arb.py`](../tool/gen_arb.py), uma linha por texto com as três traduções lado a lado. Para
-acrescentar ou alterar um texto, edite a tabela e rode:
+Todos os textos visíveis vêm dos arquivos `lib/l10n/app_<idioma>.arb`, um por idioma, lidos pelo
+`flutter_localizations` (`flutter gen-l10n`). Português, inglês e espanhol ficam na tabela de
+[`tool/gen_arb.py`](../tool/gen_arb.py), uma linha por texto com as três traduções lado a lado. Os
+outros 20 idiomas ficam em [`tool/l10n/`](../tool/l10n/), um JSON por idioma com as mesmas chaves. O
+gerador avisa quando falta uma chave, quando um texto perde um marcador como `{n}` e quando sobra uma
+chave que não existe mais; o texto que faltar sai em inglês. Para acrescentar ou alterar um texto,
+edite a tabela (e os JSON, se for o caso) e rode:
 
 ```sh
 python tool/gen_arb.py lib/l10n && flutter gen-l10n

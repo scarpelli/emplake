@@ -11,7 +11,8 @@ import '../game/domain/adventure.dart';
 import '../game/domain/expr.dart';
 import '../game/domain/level.dart';
 import '../game/domain/solution_codec.dart';
-import '../game/presentation/tree_view.dart';
+import '../game/domain/strip.dart';
+import '../game/presentation/strip_view.dart';
 
 enum HelpTab { play, operators, scoring }
 
@@ -32,11 +33,7 @@ Future<void> showHelp(BuildContext context, {HelpTab tab = HelpTab.play}) {
       transitionDuration: const Duration(milliseconds: 340),
       pageBuilder: (_, _, _) => _HelpSheet(initialTab: tab.index),
       transitionBuilder: (context, animation, _, child) {
-        final curved = CurvedAnimation(
-          parent: animation,
-          curve: Curves.easeOutCubic,
-          reverseCurve: Curves.easeInCubic,
-        );
+        final curved = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic);
         if (MediaQuery.sizeOf(context).width < _compactWidth) {
           return SlideTransition(
             position: Tween(begin: const Offset(0, 1), end: Offset.zero).animate(curved),
@@ -85,7 +82,7 @@ class _HelpSheetState extends State<_HelpSheet> {
     final compact = size.width < _compactWidth;
 
     final header = Padding(
-      padding: EdgeInsets.fromLTRB(20, compact ? 4 : 16, 8, 8),
+      padding: EdgeInsetsDirectional.fromSTEB(20, compact ? 4 : 16, 8, 8),
       child: PageTitle(
         eyebrow: l.navHelp.toUpperCase(),
         title: l.helpPageTitle,
@@ -122,11 +119,8 @@ class _HelpSheetState extends State<_HelpSheet> {
           decoration: BoxDecoration(
             border: Border(top: BorderSide(color: bp.lineSoft)),
           ),
-          alignment: Alignment.centerRight,
-          child: FilledButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(l.helpGotIt),
-          ),
+          alignment: AlignmentDirectional.centerEnd,
+          child: FilledButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.helpGotIt)),
         ),
       ],
     );
@@ -141,7 +135,9 @@ class _HelpSheetState extends State<_HelpSheet> {
         child: Container(
           decoration: BoxDecoration(
             border: compact ? Border(top: BorderSide(color: bp.line)) : Border.all(color: bp.line),
-            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.18), blurRadius: 24, offset: const Offset(0, 8))],
+            boxShadow: [
+              BoxShadow(color: Colors.black.withValues(alpha: 0.18), blurRadius: 24, offset: const Offset(0, 8)),
+            ],
           ),
           child: GridBackground(child: body),
         ),
@@ -165,11 +161,7 @@ class _HelpSheetState extends State<_HelpSheet> {
       child: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
-          child: SizedBox(
-            width: 640,
-            height: math.min(size.height * 0.82, 760),
-            child: panel,
-          ),
+          child: SizedBox(width: 640, height: math.min(size.height * 0.82, 760), child: panel),
         ),
       ),
     );
@@ -227,7 +219,7 @@ class _Bullet extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.only(top: 7, right: 10),
+          padding: const EdgeInsetsDirectional.only(top: 7, end: 10),
           child: Container(width: 6, height: 6, color: context.bp.ink),
         ),
         Expanded(child: Text(text, style: Theme.of(context).textTheme.bodyMedium?.copyWith(height: 1.45))),
@@ -239,13 +231,7 @@ class _Bullet extends StatelessWidget {
 class _PlayTab extends StatelessWidget {
   const _PlayTab();
 
-  static final _example = GameState(
-    mode: GameMode.random,
-    level: Level.easy,
-    board: SolutionCodec.decode('1236', '=(*(*(1,2),3),6)'),
-    secondsLeft: 0,
-    phase: GamePhase.solved,
-  );
+  static final _example = Strip.fromBoard(SolutionCodec.decode('1236', '=(*(*(1,2),3),6)'));
 
   @override
   Widget build(BuildContext context) {
@@ -278,18 +264,16 @@ class _PlayTab extends StatelessWidget {
       Eyebrow(l.helpExample),
       const SizedBox(height: 4),
       Container(
-        height: 190,
+        padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(border: Border.all(color: bp.lineSoft)),
-        child: IgnorePointer(
-          child: TreeView(state: _example, onTapNode: (_) {}, onTapGap: (_) {}),
-        ),
+        child: StripView(strip: _example),
       ),
       const SizedBox(height: 6),
       Text(l.helpExampleCaption, style: t.bodySmall?.copyWith(color: bp.muted)),
       const SizedBox(height: 16),
       Eyebrow(l.helpKeys),
       const SizedBox(height: 6),
-      Text(l.helpKeysList, style: t.bodySmall?.copyWith(height: 1.6, color: bp.muted)),
+      Text(l.helpKeysList('{', '}'), style: t.bodySmall?.copyWith(height: 1.6, color: bp.muted)),
     ]);
   }
 }
@@ -386,7 +370,7 @@ class _ScoringTab extends StatelessWidget {
                 Expanded(
                   flex: 3,
                   child: Padding(
-                    padding: const EdgeInsets.only(right: 12),
+                    padding: const EdgeInsetsDirectional.only(end: 12),
                     child: Text(level.label(l), style: levelName),
                   ),
                 ),

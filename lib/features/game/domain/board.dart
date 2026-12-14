@@ -12,6 +12,9 @@ class Board {
   factory Board.fromSides(List<int> digits, Node left, Node right, {required int nextId}) =>
       Board._(List.unmodifiable(digits), List.unmodifiable([_grouped(left), _grouped(right)]), 0, nextId);
 
+  factory Board.parsed(List<int> digits, List<Node> blocks, int? eqGap) =>
+      Board._(List.unmodifiable(digits), List.unmodifiable(blocks), eqGap, 1000);
+
   static Node _grouped(Node n) => byPrecedence(withExplicitGrouping(n));
 
   static List<Node> _ordered(List<Node> blocks) => List.unmodifiable([for (final b in blocks) byPrecedence(b)]);

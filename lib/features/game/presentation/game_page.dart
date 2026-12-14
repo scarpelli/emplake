@@ -32,16 +32,18 @@ import '../domain/expr.dart';
 import '../domain/format.dart';
 import '../domain/hints.dart';
 import '../domain/level.dart';
-import '../domain/board.dart';
 import '../domain/rules.dart';
 import '../domain/solution_codec.dart';
+import '../domain/strip.dart';
 import 'fly_back_overlay.dart';
 import 'coach_overlay.dart';
 import 'formula_panel.dart';
 import 'operator_palette.dart';
 import 'result_sheet.dart';
 import 'skip_dialog.dart';
+import 'strip_view.dart';
 import 'tree_view.dart';
+import '../../auth/account_button.dart';
 
 const tutorialNumber = '1236';
 
@@ -54,7 +56,8 @@ class GamePage extends ConsumerStatefulWidget {
 
 class _GamePageState extends ConsumerState<GamePage> {
   final _paletteKeys = PaletteKeys();
-  final _geometry = TreeGeometry();
+  final _stripGeometry = StripGeometry();
+  final _slots = SlotLocator();
   final _focus = FocusNode(debugLabel: 'game');
   bool _sheetVisible = false;
   bool _flying = false;
@@ -97,12 +100,17 @@ class _GamePageState extends ConsumerState<GamePage> {
     strong ? HapticFeedback.heavyImpact() : HapticFeedback.selectionClick();
   }
 
-  List<FlyItem> _flyItems() => [
-    for (final n in _geometry.operatorNodes)
-      if (_geometry.globalCenter(n.id) case final from?)
-        if (_paletteKeys.globalCenter(n.flySymbol!) case final to?)
-          FlyItem(label: n.label.replaceAll(RegExp(r'[()]'), ''), from: from, to: to),
-  ];
+  List<FlyItem> _flyItems() {
+    final s = ref.read(gameControllerProvider);
+    if (s == null) return const [];
+    return [
+      for (var i = 0; i < s.strip.length; i++)
+        if (!s.strip.tokens[i].isDigit)
+          if (_stripGeometry.globalCenter(i) case final from?)
+            if (_paletteKeys.globalCenter(PaletteKeys.keyOf(s.strip.tokens[i])) case final to?)
+              FlyItem(label: s.strip.tokens[i].symbol(), from: from, to: to),
+    ];
+  }
 
   Future<void> _verify() async {
     if (_flying) return;
@@ -420,83 +428,116 @@ class _GamePageState extends ConsumerState<GamePage> {
     });
   }
 
-  void _act(VoidCallback action) {
-    final before = ref.read(gameControllerProvider)?.board;
-    action();
-    final changed = !identical(before, ref.read(gameControllerProvider)?.board);
-    _sound.play(changed ? Sfx.link : Sfx.tap);
-    if (changed) _buzz();
-  }
-
-  void _binary(BinOp op) => _act(() => _ctrl.applyBinary(op));
-
-  void _equals() => _act(_ctrl.placeEquals);
-
-  void _unary(UnOp op) {
-    _ctrl.applyUnary(op);
-    _sound.play(Sfx.tap);
-  }
-
-  void _remove() {
-    if (_ctrl.removeSelected()) _sound.play(Sfx.tap);
-  }
-
-  void _drop(SignDrag drag, int gap) {
-    if (_ctrl.drop(drag, gap)) {
+  void _act(bool Function() action) {
+    final before = ref.read(gameControllerProvider)?.strip;
+    final ok = action();
+    final changed = !identical(before, ref.read(gameControllerProvider)?.strip);
+    if (changed) {
       _sound.play(Sfx.link);
       _buzz();
+    } else if (ok) {
+      _sound.play(Sfx.tap);
     }
   }
 
-  void _dropOnNode(SignDrag drag, int nodeId) {
-    if (_ctrl.dropOnNode(drag, nodeId)) _sound.play(Sfx.tap);
-  }
+  void _pick(Tok t) => _act(() => _ctrl.pick(t));
 
-  void _wrongDrop(SignDrag drag) {
-    final l = context.l10n;
-    _sound.play(Sfx.error);
-    _buzz(strong: true);
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(drag.goesOnNode ? l.dropOverOnGap : l.dropBetweenOnNode)));
-  }
+  void _drop(SignDrag drag, int pos) => _act(() => _ctrl.drop(drag, pos));
+
+  void _replace(SignDrag drag, int index) => _act(() => _ctrl.dropOnSign(drag, index));
 
   void _dropOutside(SignDrag drag) {
     _ctrl.dropOutside(drag);
     _sound.play(Sfx.tap);
   }
 
-  static const _unaryKeys = {
-    '!': UnOp.fact,
-    'r': UnOp.sqrt,
-    'c': UnOp.cbrt,
-    'a': UnOp.abs,
-    'n': UnOp.neg,
-    'f': UnOp.floor,
-    'F': UnOp.ceil,
+  void _miss(SignDrag drag) {
+    _sound.play(Sfx.error);
+    _buzz(strong: true);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(context.l10n.dropNowhere), duration: const Duration(seconds: 2)));
+  }
+
+  void _remove() => _act(_ctrl.removeSelected);
+
+  static const _keyTokens = <String, Tok>{
+    '+': Tok.binary(BinOp.add),
+    '-': Tok.binary(BinOp.sub),
+    '*': Tok.binary(BinOp.mul),
+    'x': Tok.binary(BinOp.mul),
+    '/': Tok.binary(BinOp.div),
+    '^': Tok.binary(BinOp.pow),
+    '=': Tok.equals(),
+    '(': Tok.open(Bracket.paren),
+    ')': Tok.close(Bracket.paren),
+    '|': Tok.open(Bracket.abs),
+    '[': Tok.open(Bracket.floor),
+    ']': Tok.close(Bracket.floor),
+    '{': Tok.open(Bracket.ceil),
+    '}': Tok.close(Bracket.ceil),
+    '!': Tok.fact(),
+    'r': Tok.prefix(UnOp.sqrt),
+    'c': Tok.prefix(UnOp.cbrt),
+    'n': Tok.prefix(UnOp.neg),
   };
 
   void _key(String ch) {
     final s = ref.read(gameControllerProvider);
-    if (s == null) return;
-    switch (ch) {
-      case '+' || '-' || '*' || 'x' || '/' || '^':
-        final op = switch (ch) {
-          '+' => BinOp.add,
-          '-' => BinOp.sub,
-          '/' => BinOp.div,
-          '^' => BinOp.pow,
-          _ => BinOp.mul,
-        };
-        if (s.rules.binary.contains(op)) _binary(op);
-      case '=':
-        _equals();
-      case '!' || 'r' || 'c' || 'a' || 'n' || 'f' || 'F':
-        final op = _unaryKeys[ch]!;
-        if (s.rules.unary.contains(op)) _unary(op);
-      case '(' || ')':
-        _ctrl.toggleParens();
+    final t = _keyTokens[ch];
+    if (s == null || t == null) return;
+    final op = t.op;
+    final ok = switch (op) {
+      BinOp() => s.level.binary.contains(op),
+      UnOp() => s.level.unary.contains(op),
+      _ => true,
+    };
+    if (ok) _pick(t);
+  }
+
+  void _escape() {
+    final s = ref.read(gameControllerProvider);
+    if (s?.selection != null) {
+      _ctrl.clearSelection();
+    } else {
+      _skip();
     }
+  }
+
+  void _showTree() {
+    final l = context.l10n;
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Eyebrow(l.treeTitle),
+              const SizedBox(height: 8),
+              SizedBox(
+                height: math.min(380, MediaQuery.sizeOf(context).height * 0.55),
+                child: Consumer(
+                  builder: (context, ref, _) {
+                    final s = ref.watch(gameControllerProvider);
+                    if (s == null) return const SizedBox.shrink();
+                    return TreeView(
+                      state: s,
+                      showValues: ref.watch(settingsProvider.select((x) => x.showLiveValues)),
+                      hintGaps: _hintGaps(s),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -540,16 +581,15 @@ class _GamePageState extends ConsumerState<GamePage> {
     final shortcuts = <ShortcutActivator, VoidCallback>{
       const SingleActivator(LogicalKeyboardKey.enter): _verify,
       const SingleActivator(LogicalKeyboardKey.numpadEnter): _verify,
-      const SingleActivator(LogicalKeyboardKey.escape): _skip,
-      const SingleActivator(LogicalKeyboardKey.tab): _ctrl.cycleSelection,
-      const SingleActivator(LogicalKeyboardKey.tab, shift: true): () => _ctrl.cycleSelection(backwards: true),
+      const SingleActivator(LogicalKeyboardKey.escape): _escape,
+      const SingleActivator(LogicalKeyboardKey.arrowLeft): () => _ctrl.moveCursor(-1),
+      const SingleActivator(LogicalKeyboardKey.arrowRight): () => _ctrl.moveCursor(1),
       const SingleActivator(LogicalKeyboardKey.keyZ, control: true): _ctrl.undo,
       const SingleActivator(LogicalKeyboardKey.keyZ, meta: true): _ctrl.undo,
       const SingleActivator(LogicalKeyboardKey.keyH): _hint,
       const SingleActivator(LogicalKeyboardKey.backspace): _remove,
-      const SingleActivator(LogicalKeyboardKey.delete): _remove,
-      for (final ch in ['+', '-', '*', 'x', '/', '^', '=', '(', ')', ..._unaryKeys.keys])
-        CharacterActivator(ch): () => _key(ch),
+      const SingleActivator(LogicalKeyboardKey.delete): () => _act(_ctrl.removeAfterCursor),
+      for (final ch in _keyTokens.keys) CharacterActivator(ch): () => _key(ch),
     };
 
     return CallbackShortcuts(
@@ -587,44 +627,54 @@ class _GamePageState extends ConsumerState<GamePage> {
     return s != null && s.number == tutorialNumber && ref.read(settingsProvider).hintsVisible;
   }
 
-  Offset? _gapCenter(Board board, int digitGap) {
-    final blockGap = board.blockGapAt(digitGap);
-    return blockGap == null ? null : _geometry.globalCenter(TreeLayout.gapId(blockGap));
+  Offset? _gapCenter(Strip strip, int digitGap) {
+    for (var p = 0; p <= strip.length; p++) {
+      if (strip.gapOf(p) == digitGap) return _slots.globalCenter(p);
+    }
+    return null;
   }
 
   CoachStep? _tutorialStep(GameState s) {
     final settings = ref.watch(settingsProvider);
     if (!settings.hintsVisible || s.number != tutorialNumber || s.phase != GamePhase.playing || s.paused) return null;
     final l = context.l10n;
-    final b = s.board;
-    final sel = s.selection;
-    final mul = BinOp.mul;
-    bool selectedGap(int digitGap) => sel is GapSelection && b.digitGapOf(sel.gap) == digitGap;
+    final strip = s.strip;
+    const times = Tok.binary(BinOp.mul);
+    const eq = Tok.equals();
+    final signs = [
+      for (final t in strip.tokens)
+        if (!t.isDigit) t,
+    ];
+    final expected = [for (var g = 0; g < 3; g++) g < 2 ? times : eq];
+    Tok? at(int gap) {
+      for (var p = 0; p < strip.length; p++) {
+        if (!strip.tokens[p].isDigit && strip.gapOf(p) == gap) return strip.tokens[p];
+      }
+      return null;
+    }
 
-    final onScript = b.eqGap == null || b.eqDigitGap == 2
-        ? [0, 1].every((g) => b.binaryAt(g) == null || b.binaryAt(g)!.op == mul)
-        : false;
-    if (!onScript || b.binaryAt(2) != null) {
-      return CoachStep(text: l.tutorialOffScript);
-    }
-    if (b.binaryAt(0) == null) {
-      return selectedGap(0)
-          ? CoachStep(text: l.tutorialPickTimes, target: () => _paletteKeys.globalCenter(mul), balloon: BalloonAt.below)
-          : CoachStep(text: l.tutorialTapGap(1, 2), target: () => _gapCenter(b, 0), balloon: BalloonAt.below);
-    }
-    if (b.binaryAt(1) == null) {
-      return selectedGap(1)
-          ? CoachStep(text: l.tutorialPickTimes, target: () => _paletteKeys.globalCenter(mul), balloon: BalloonAt.below)
-          : CoachStep(text: l.tutorialLinkThree, target: () => _gapCenter(b, 1), balloon: BalloonAt.below);
-    }
-    if (b.eqGap == null) {
-      return selectedGap(2)
-          ? CoachStep(
-              text: l.tutorialPickEquals,
-              target: () => _paletteKeys.globalCenter('='),
-              balloon: BalloonAt.below,
-            )
-          : CoachStep(text: l.tutorialEqualsGap, target: () => _gapCenter(b, 2), balloon: BalloonAt.below);
+    final placed = [for (var g = 0; g < 3; g++) at(g)];
+    final onScript =
+        signs.length == placed.whereType<Tok>().length &&
+        [for (var g = 0; g < 3; g++) placed[g] == null || placed[g] == expected[g]].every((x) => x);
+    if (!onScript) return CoachStep(text: l.tutorialOffScript);
+    final carrying = s.selection is CarrySelection ? (s.selection as CarrySelection).tok : null;
+    for (var g = 0; g < 3; g++) {
+      if (placed[g] != null) continue;
+      final want = expected[g];
+      if (carrying == want) {
+        return CoachStep(
+          text: l.tutorialTapSlot(strip.digits[g], strip.digits[g + 1]),
+          target: () => _gapCenter(strip, g),
+          balloon: BalloonAt.below,
+        );
+      }
+      final text = switch (g) {
+        0 => l.tutorialTapGap(strip.digits[0], strip.digits[1]),
+        1 => l.tutorialLinkThree,
+        _ => l.tutorialEqualsGap,
+      };
+      return CoachStep(text: text, target: () => _paletteKeys.globalCenter(want), balloon: BalloonAt.above);
     }
     return CoachStep(text: l.tutorialVerify, target: () => _globalCenterOf(_verifyKey));
   }
@@ -647,60 +697,61 @@ class _GamePageState extends ConsumerState<GamePage> {
     return {h.equalsGap, if (state.hintsUsed >= 2) h.linkGap};
   }
 
-  Widget _tree(GameState state) {
-    final settings = ref.watch(settingsProvider);
+  Set<int> _errorTokens(GameState state) {
+    final id = state.verdict.result.error?.nodeId;
+    if (id == null) return const {};
+    return {...?state.strip.parsed.nodeTokens[id]};
+  }
+
+  Widget _strip(GameState state, {bool large = false}) {
+    final playing = state.phase == GamePhase.playing && !state.paused;
     return Stack(
+      alignment: Alignment.center,
       children: [
-        Positioned.fill(
-          child: PausedVeil(
-            paused: state.paused,
-            child: TreeView(
-              state: state,
-              geometry: _geometry,
-              emptyHint: null,
-              showValues: settings.showLiveValues,
-              hintGaps: _hintGaps(state),
-              onTapNode: (id) => _act(() => _ctrl.selectNode(id)),
-              onTapGap: (g) => _act(() => _ctrl.selectGap(g)),
-              onTapEquals: () => _act(_ctrl.selectEquals),
-              onDrop: _drop,
-              canDrop: _ctrl.canDrop,
-              onDropOutside: _dropOutside,
-              onDropOnNode: _dropOnNode,
-              onWrongDrop: _wrongDrop,
+        PausedVeil(
+          paused: state.paused,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: large ? 140 : 96),
+            child: Center(
+              child: StripView(
+                strip: state.strip,
+                selection: state.selection,
+                geometry: _stripGeometry,
+                slotGlobalCenter: _slots,
+                enabled: playing,
+                compact: !large && MediaQuery.sizeOf(context).width < 360,
+                errorTokens: _errorTokens(state),
+                hintGaps: _hintGaps(state),
+                slotsFor: _ctrl.slotsFor,
+                canReplace: _ctrl.canDropOnSign,
+                onDrop: _drop,
+                onReplace: _replace,
+                onDropOutside: _dropOutside,
+                onMiss: _miss,
+                onTapSlot: (p) => _act(() => _ctrl.tapSlot(p)),
+                onTapSign: (i) => _act(() => _ctrl.tapSign(i)),
+                onRemoveSign: (i) => _act(() => _ctrl.removeAt(i)),
+              ),
             ),
           ),
         ),
-        if (state.paused)
-          Center(
-            child: _PausedCard(onResume: _ctrl.resume, left: state.pauseLeft),
-          ),
+        if (state.paused) _PausedCard(onResume: _ctrl.resume, left: state.pauseLeft),
       ],
     );
   }
 
-  Widget _palette(GameState state) => OperatorPalette(
+  Widget _tree(GameState state) => TreeView(
     state: state,
-    keys: _paletteKeys,
-    onBinary: _binary,
-    onEquals: _equals,
-    onUnary: _unary,
-    onParens: () {
-      _ctrl.toggleParens();
-      _sound.play(Sfx.tap);
-    },
-    onRemove: _remove,
+    showValues: ref.watch(settingsProvider.select((s) => s.showLiveValues)),
+    hintGaps: _hintGaps(state),
   );
 
-  Widget _formula(GameState state) {
-    final sel = state.selection;
-    return FormulaPanel(
-      tokens: linearTokens(state.board),
-      latex: latexOf(state.board),
-      highlightNodeId: sel is NodeSelection ? sel.nodeId : null,
-      open: ref.watch(settingsProvider.select((s) => s.latexOpen)),
-      onOpenChanged: ref.read(settingsProvider.notifier).setLatexOpen,
-    );
+  Widget _palette(GameState state, {bool wide = false}) =>
+      OperatorPalette(state: state, keys: _paletteKeys, onPick: _pick, wide: wide);
+
+  Widget _formula(GameState state, {bool large = false}) {
+    final live = ref.watch(settingsProvider.select((s) => s.showLiveValues));
+    return FormulaPanel(latex: latexOf(state.board), large: large, footer: live ? _liveValues(context, state) : null);
   }
 
   Widget _sheet(GameState state) {
@@ -727,58 +778,53 @@ class _GamePageState extends ConsumerState<GamePage> {
     );
   }
 
-  Widget _mobile(BuildContext context, GameState state, BoxConstraints c) {
-    final tall = c.maxHeight >= 720;
-    final top = [
-      _GameHeader(state: state),
-      const SizedBox(height: 14),
-      _TimerBar(state: state, onPause: _ctrl.pause),
-      const SizedBox(height: 8),
-    ];
-    final middle = [
-      const SizedBox(height: 12),
-      _formula(state),
-      const SizedBox(height: 14),
-      _Feedback(state: state, showHint: false),
-      _palette(state),
-      const SizedBox(height: 16),
-    ];
-    final actions = Padding(
-      padding: const EdgeInsets.only(bottom: 20),
-      child: _Actions(
-        state: state,
-        onUndo: _ctrl.undo,
-        onSkip: _skip,
-        onVerify: _verify,
-        onRevealSolution: _revealAfterTimeUp,
-        onHint: _hint,
-        verifyKey: _verifyKey,
-      ),
-    );
+  Widget _actions(GameState state, {bool keys = false}) => _Actions(
+    state: state,
+    onUndo: _ctrl.undo,
+    onSkip: _skip,
+    onVerify: _verify,
+    onRevealSolution: _revealAfterTimeUp,
+    onHint: _hint,
+    verifyKey: _verifyKey,
+    showKeys: keys,
+  );
 
+  Widget _mobile(BuildContext context, GameState state, BoxConstraints c) {
+    final medium = c.maxWidth >= 600;
     final content = Column(
-      children: tall
-          ? [...top, Expanded(child: _tree(state)), ...middle, actions]
-          : [
-              Expanded(
-                child: ListView(
-                  children: [
-                    ...top,
-                    SizedBox(height: 230, child: _tree(state)),
-                    ...middle,
-                  ],
-                ),
-              ),
-              actions,
+      children: [
+        _GameHeader(state: state, onTree: _showTree),
+        const SizedBox(height: 12),
+        _TimerBar(state: state, onPause: _ctrl.pause),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.only(top: 8, bottom: 12),
+            children: [
+              _strip(state, large: medium),
+              const SizedBox(height: 8),
+              _formula(state, large: medium),
+              const SizedBox(height: 12),
+              _Feedback(state: state, showHint: false),
+              _palette(state, wide: medium),
             ],
+          ),
+        ),
+        Padding(padding: const EdgeInsets.only(top: 8, bottom: 16), child: _actions(state)),
+      ],
     );
 
     return Stack(
       children: [
         ContentWidth(
+          maxWidth: medium ? 720 : 560,
           child: Padding(padding: const EdgeInsets.fromLTRB(20, 12, 20, 0), child: content),
         ),
-        Positioned(left: 0, right: 0, bottom: 0, child: ContentWidth(child: _sheet(state))),
+        PositionedDirectional(
+          start: 0,
+          end: 0,
+          bottom: 0,
+          child: ContentWidth(maxWidth: medium ? 720 : 560, child: _sheet(state)),
+        ),
       ],
     );
   }
@@ -786,8 +832,6 @@ class _GamePageState extends ConsumerState<GamePage> {
   Widget _desktop(BuildContext context, GameState state) {
     final l = context.l10n;
     final bp = context.bp;
-    final v = state.verdict;
-    final sep = context.decimalSeparator;
     return Padding(
       padding: const EdgeInsets.fromLTRB(28, 16, 28, 16),
       child: Column(
@@ -799,62 +843,50 @@ class _GamePageState extends ConsumerState<GamePage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(
-                  child: Container(
-                    decoration: BoxDecoration(border: Border.all(color: bp.line)),
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Eyebrow(l.treeTitleDesktop),
-                        Expanded(child: _tree(state)),
-                      ],
-                    ),
+                  child: Stack(
+                    children: [
+                      Align(
+                        alignment: Alignment.topCenter,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 780),
+                          child: ListView(
+                            children: [
+                              _strip(state, large: true),
+                              const SizedBox(height: 10),
+                              _formula(state, large: true),
+                              const SizedBox(height: 14),
+                              _Feedback(state: state, showHint: false),
+                              _palette(state, wide: true),
+                              const SizedBox(height: 16),
+                              _actions(state, keys: true),
+                              const SizedBox(height: 8),
+                            ],
+                          ),
+                        ),
+                      ),
+                      PositionedDirectional(
+                        start: 0,
+                        end: 0,
+                        bottom: 0,
+                        child: ContentWidth(maxWidth: 780, child: _sheet(state)),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(width: 20),
                 SizedBox(
-                  width: 440,
-                  child: Stack(
-                    children: [
-                      ListView(
-                        children: [
-                          Eyebrow(l.formula),
-                          const SizedBox(height: 6),
-                          _formula(state),
-                          if (ref.watch(settingsProvider.select((s) => s.showLiveValues)) &&
-                              state.board.isComplete &&
-                              v.result.ok) ...[
-                            const SizedBox(height: 8),
-                            Wrap(
-                              spacing: 12,
-                              children: [
-                                Text(l.leftSide(v.left!.display(decimalSeparator: sep))),
-                                Text(l.rightSide(v.right!.display(decimalSeparator: sep))),
-                                Text(
-                                  v.isTrue ? l.equalityTrue : l.equalityFalse,
-                                  style: TextStyle(color: v.isTrue ? bp.ok : bp.danger),
-                                ),
-                              ],
-                            ),
-                          ],
-                          const SizedBox(height: 12),
-                          _Feedback(state: state, showHint: false),
-                          _palette(state),
-                          const SizedBox(height: 12),
-                          _Actions(
-                            state: state,
-                            onUndo: _ctrl.undo,
-                            onSkip: _skip,
-                            onVerify: _verify,
-                            onRevealSolution: _revealAfterTimeUp,
-                            onHint: _hint,
-                            verifyKey: _verifyKey,
-                            showKeys: true,
-                          ),
-                        ],
-                      ),
-                      Positioned(left: 0, right: 0, bottom: 0, child: _sheet(state)),
-                    ],
+                  width: 340,
+                  child: Container(
+                    decoration: BoxDecoration(border: Border.all(color: bp.lineSoft)),
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Eyebrow(l.treeTitle, opacity: 0.6),
+                        const SizedBox(height: 8),
+                        Expanded(child: _tree(state)),
+                      ],
+                    ),
                   ),
                 ),
               ],
@@ -864,6 +896,54 @@ class _GamePageState extends ConsumerState<GamePage> {
       ),
     );
   }
+}
+
+Widget? _liveValues(BuildContext context, GameState state) {
+  final bp = context.bp;
+  final t = Theme.of(context).textTheme;
+  final sep = context.decimalSeparator;
+  final board = state.board;
+  final eval = state.verdict;
+  final values = eval.result.values;
+  final eq = board.eqGap;
+  String show(int id) => values[id]?.display(decimalSeparator: sep) ?? '?';
+  final String text;
+  Color color = bp.muted;
+  var done = false;
+  if (eq != null && eq + 1 < board.blocks.length) {
+    final l = values[board.blocks[eq].id], r = values[board.blocks[eq + 1].id];
+    if (l == null || r == null) return null;
+    final equal = l.equals(r);
+    text = '${show(board.blocks[eq].id)} ${equal ? '=' : '≠'} ${show(board.blocks[eq + 1].id)}';
+    if (state.strip.isComplete) {
+      color = equal && eval.isTrue ? bp.ok : bp.danger;
+      done = equal && eval.isTrue;
+    }
+  } else {
+    if (board.blocks.every((b) => b is Leaf)) return null;
+    final parts = [
+      for (final b in board.blocks)
+        if (values[b.id] != null) show(b.id),
+    ];
+    if (parts.length < 2) return null;
+    text = parts.join('   ');
+  }
+  return Directionality(
+    textDirection: TextDirection.ltr,
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Flexible(
+          child: Text(
+            text,
+            textAlign: TextAlign.center,
+            style: t.titleSmall?.copyWith(color: color, fontWeight: FontWeight.w600),
+          ),
+        ),
+        if (done) ...[const SizedBox(width: 6), Icon(Icons.check, size: 18, color: color)],
+      ],
+    ),
+  );
 }
 
 String _subtitle(BuildContext context, GameState s) {
@@ -932,8 +1012,9 @@ String _opLabel(Enum op) => switch (op) {
 };
 
 class _GameHeader extends StatelessWidget {
-  const _GameHeader({required this.state});
+  const _GameHeader({required this.state, required this.onTree});
   final GameState state;
+  final VoidCallback onTree;
 
   @override
   Widget build(BuildContext context) {
@@ -949,11 +1030,14 @@ class _GameHeader extends StatelessWidget {
               Row(
                 children: [
                   Flexible(
-                    child: Text(
-                      '${context.l10n.infoNumber} ${state.number}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: t.titleMedium?.copyWith(fontWeight: FontWeight.w600, letterSpacing: 1),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        '${context.l10n.infoNumber} ${state.number}',
+                        maxLines: 1,
+                        style: t.titleMedium?.copyWith(fontWeight: FontWeight.w600, letterSpacing: 1),
+                      ),
                     ),
                   ),
                   if (state.run case final run?) ...[const SizedBox(width: 10), _RunBadge(run: run)],
@@ -968,6 +1052,8 @@ class _GameHeader extends StatelessWidget {
             ],
           ),
         ),
+        const SizedBox(width: 8),
+        BoxIconButton(icon: Icons.account_tree_outlined, tooltip: context.l10n.showTree, size: 40, onPressed: onTree),
         const SizedBox(width: 8),
         const LiveValuesToggle(size: 40),
         const SizedBox(width: 8),
@@ -991,7 +1077,7 @@ class _DesktopHeader extends ConsumerWidget {
     Widget cell(String label, String value) => Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        border: Border(left: BorderSide(color: bp.lineSoft)),
+        border: BorderDirectional(start: BorderSide(color: bp.lineSoft)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1006,7 +1092,7 @@ class _DesktopHeader extends ConsumerWidget {
         const BrandHome(),
         const SizedBox(width: 16),
         cell(l.infoNumber, state.number),
-        cell(l.infoDigits, state.board.digits.join(' · ')),
+        cell(l.infoDigits, '\u2066${state.board.digits.join(' · ')}\u2069'),
         cell(l.infoMode, state.mode.label(l).toUpperCase()),
         cell(l.infoLevel, state.level.label(l).toUpperCase()),
         if (state.stage != null) cell(l.adventureTrail, l.adventureStage(state.stage!).toUpperCase()),
@@ -1014,7 +1100,7 @@ class _DesktopHeader extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
-              border: Border(left: BorderSide(color: bp.lineSoft)),
+              border: BorderDirectional(start: BorderSide(color: bp.lineSoft)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1042,6 +1128,8 @@ class _DesktopHeader extends ConsumerWidget {
           ),
         const SizedBox(width: 12),
         const LiveValuesToggle(),
+        const SizedBox(width: 8),
+        const AccountButton(),
         const SizedBox(width: 8),
         const SoundToggle(),
       ],
@@ -1091,7 +1179,7 @@ class _TimerBar extends StatelessWidget {
           child: Container(
             height: 4,
             color: bp.lineSoft,
-            alignment: Alignment.centerLeft,
+            alignment: AlignmentDirectional.centerStart,
             child: AnimatedFractionallySizedBox(
               duration: const Duration(milliseconds: 900),
               widthFactor: frac,
@@ -1249,10 +1337,10 @@ class _Feedback extends StatelessWidget {
       ];
       return banner(Icons.lightbulb_outline, l.hintTitle(state.hintsUsed), lines.join('\n'), bp.accent);
     }
-    if (state.alreadySolved && state.board.linksMade == 0) {
+    if (state.alreadySolved && state.strip.signCount == 0) {
       return banner(Icons.info_outline, '', l.alreadySolved, bp.accent);
     }
-    if (showHint && state.board.linksMade == 0 && state.selection == null) {
+    if (showHint && state.strip.signCount == 0 && state.selection == null) {
       return banner(Icons.touch_app_outlined, '', l.hintStart, bp.ink);
     }
     return const SizedBox.shrink();
@@ -1287,8 +1375,16 @@ class _Actions extends StatelessWidget {
     final playing = state.phase == GamePhase.playing && !state.paused;
     final String verifyLabel;
     final bool canVerify;
-    if (!state.board.isComplete) {
-      verifyLabel = l.linksLeft(state.board.linksLeft);
+    final issues = state.strip.parsed.issues;
+    if (issues.isNotEmpty) {
+      final first = issues.firstWhere((i) => i.kind != StripIssueKind.missingEquals, orElse: () => issues.first);
+      final sign = first.at < state.strip.length ? state.strip.tokens[first.at].symbol() : '';
+      verifyLabel = switch (first.kind) {
+        StripIssueKind.missingSign => l.verifyMissingSign,
+        StripIssueKind.unclosed => l.verifyUnclosed(sign),
+        StripIssueKind.strayClose => l.verifyStray(sign),
+        StripIssueKind.missingEquals => l.verifyMissingEquals,
+      };
       canVerify = false;
     } else if (!v.result.ok) {
       verifyLabel = l.fixError;
@@ -1298,44 +1394,61 @@ class _Actions extends StatelessWidget {
       canVerify = playing;
     }
     final timeUp = state.timeUp && playing && state.run == null;
-    return Row(
-      children: [
-        BoxIconButton(icon: Icons.undo, tooltip: l.undo, size: 48, onPressed: playing && state.canUndo ? onUndo : null),
-        const SizedBox(width: 8),
-        if (!state.isChallenge) ...[
-          _HintButton(state: state, onPressed: onHint, showKey: showKeys),
-          const SizedBox(width: 8),
-        ],
-        Expanded(
-          flex: 2,
-          child: timeUp
-              ? OutlinedButton(
-                  style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8)),
-                  onPressed: onRevealSolution,
-                  child: FittedBox(child: Text(l.seeSolutionShort)),
-                )
-              : OutlinedButton(
-                  style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8)),
-                  onPressed: state.phase == GamePhase.playing ? onSkip : null,
-                  child: FittedBox(
-                    child: Text(switch (state.run?.kind) {
-                      ChallengeKind.clock => l.runSkip(ChallengeRun.skipPenalty),
-                      ChallengeKind.restricted => l.runSkipLife,
-                      null => showKeys ? '${l.skip} · Esc' : l.skip,
-                    }),
-                  ),
-                ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          flex: 3,
-          child: FilledButton(
-            key: verifyKey,
-            onPressed: canVerify ? onVerify : null,
-            child: FittedBox(child: Text(verifyLabel)),
-          ),
-        ),
-      ],
+    final verify = FilledButton(
+      key: verifyKey,
+      onPressed: canVerify ? onVerify : null,
+      child: FittedBox(child: Text(verifyLabel)),
+    );
+    return LayoutBuilder(
+      builder: (context, c) {
+        final narrow = c.maxWidth < 360;
+        final row = Row(
+          children: [
+            BoxIconButton(
+              icon: Icons.undo,
+              tooltip: l.undo,
+              size: 48,
+              onPressed: playing && state.canUndo ? onUndo : null,
+            ),
+            const SizedBox(width: 8),
+            if (!state.isChallenge) ...[
+              _HintButton(state: state, onPressed: onHint, showKey: showKeys),
+              const SizedBox(width: 8),
+            ],
+            Expanded(
+              flex: 2,
+              child: timeUp
+                  ? OutlinedButton(
+                      style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8)),
+                      onPressed: onRevealSolution,
+                      child: FittedBox(child: Text(l.seeSolutionShort)),
+                    )
+                  : OutlinedButton(
+                      style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8)),
+                      onPressed: state.phase == GamePhase.playing ? onSkip : null,
+                      child: FittedBox(
+                        child: Text(switch (state.run?.kind) {
+                          ChallengeKind.clock => l.runSkip(ChallengeRun.skipPenalty),
+                          ChallengeKind.restricted => l.runSkipLife,
+                          null => showKeys ? '${l.skip} · Esc' : l.skip,
+                        }),
+                      ),
+                    ),
+            ),
+            if (!narrow) ...[const SizedBox(width: 8), Expanded(flex: 3, child: verify)],
+          ],
+        );
+        if (!narrow) return row;
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            row,
+            const SizedBox(height: 8),
+            SizedBox(height: 44, child: verify),
+          ],
+        );
+      },
     );
   }
 }
@@ -1395,8 +1508,8 @@ class _HintButton extends StatelessWidget {
           onPressed: state.canHint ? onPressed : null,
         ),
         if (state.phase == GamePhase.playing)
-          Positioned(
-            right: -4,
+          PositionedDirectional(
+            end: -4,
             top: -4,
             child: IgnorePointer(
               child: Container(

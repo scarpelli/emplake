@@ -13,7 +13,10 @@ import 'package:emplake/features/game/domain/rules.dart';
 import 'package:emplake/features/game/domain/solution_codec.dart';
 import 'package:emplake/features/game/domain/solver.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:emplake/features/game/domain/strip.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'support/strip_input.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -106,7 +109,7 @@ void main() {
       GameState at(int? stage) => GameState(
         mode: GameMode.adventure,
         level: Level.easy,
-        board: SolutionCodec.decode('4242', '=(+(4,2),+(4,2))'),
+        strip: Strip.fromBoard(SolutionCodec.decode('4242', '=(+(4,2),+(4,2))')),
         secondsLeft: Level.easy.seconds,
         elapsed: 20,
         stage: stage,
@@ -190,9 +193,7 @@ void main() {
         restriction: const Restriction.equalsAt(0),
         solution: '=(1,-(*(2,3),6))',
       );
-      ctrl().drop(const PaletteBinaryDrag(BinOp.mul), 0);
-      ctrl().drop(const PaletteBinaryDrag(BinOp.mul), 1);
-      ctrl().drop(const PaletteEqualsDrag(), 2);
+      typeStrip(container, '1 × 2 × 3 = 6');
       expect(ctrl().check(), CheckResult.ruleBroken);
       expect(state().ruleBroken, isTrue);
     });

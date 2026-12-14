@@ -6,10 +6,12 @@ import '../features/game/domain/expr.dart';
 import '../features/game/domain/level.dart';
 import '../l10n/app_localizations.dart';
 
+const _commaDecimals = {'pt', 'es', 'de', 'fr', 'it', 'pl', 'ru', 'tr', 'id', 'jv', 'vi'};
+
 extension L10nContext on BuildContext {
   AppLocalizations get l10n => AppLocalizations.of(this);
 
-  String get decimalSeparator => Localizations.localeOf(this).languageCode == 'en' ? '.' : ',';
+  String get decimalSeparator => _commaDecimals.contains(Localizations.localeOf(this).languageCode) ? ',' : '.';
 }
 
 extension LevelL10n on Level {

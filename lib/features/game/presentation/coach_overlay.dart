@@ -6,13 +6,7 @@ import 'package:flutter/scheduler.dart';
 import '../../../core/l10n_helpers.dart';
 import '../../../core/theme/blueprint.dart';
 
-enum BalloonAt {
-  auto,
-
-  below,
-
-  above,
-}
+enum BalloonAt { auto, below, above }
 
 class CoachStep {
   const CoachStep({required this.text, this.target, this.balloon = BalloonAt.auto});

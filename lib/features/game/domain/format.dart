@@ -34,7 +34,6 @@ int _latexPrec(Node n) {
   if (n.parens) return _atom;
   return switch (n) {
     Unary(op: UnOp.sqrt || UnOp.cbrt) => _atom,
-    Binary(op: BinOp.div) => 9,
     _ => _linearPrec(n),
   };
 }
@@ -73,10 +72,12 @@ List<FormulaToken> linearTokens(Board board) {
 
 String linearText(Board board) => linearTokens(board).join();
 
-String linearNode(Node node) {
+String linearNode(Node node) => linearNodeTokens(node).join();
+
+List<FormulaToken> linearNodeTokens(Node node) {
   final out = <FormulaToken>[];
   _linear(node, out);
-  return out.join();
+  return out;
 }
 
 void _linear(Node n, List<FormulaToken> out) {
@@ -125,7 +126,7 @@ void _wrapIf(bool wrap, Node child, List<FormulaToken> out) {
 String latexOf(Board board) {
   final b = StringBuffer();
   for (var i = 0; i < board.blocks.length; i++) {
-    if (i > 0) b.write(i - 1 == board.eqGap ? ' = ' : ' \\quad ');
+    if (i > 0) b.write(i - 1 == board.eqGap ? ' = ' : ' \\;\\square\\; ');
     b.write(latexNode(board.blocks[i]));
   }
   return b.toString();
@@ -149,7 +150,6 @@ String latexNode(Node n) {
 }
 
 String _latexBinary(BinOp op, Node left, Node right) {
-  if (op == BinOp.div) return '\\frac{${latexNode(left.withParens(false))}}{${latexNode(right.withParens(false))}}';
   if (op == BinOp.pow) {
     return '{${_lwrap(_latexPrec(left) < _atom, left)}}^{${latexNode(right.withParens(false))}}';
   }
@@ -158,6 +158,7 @@ String _latexBinary(BinOp op, Node left, Node right) {
   final sym = switch (op) {
     BinOp.add => '+',
     BinOp.sub => '-',
+    BinOp.div => ' / ',
     _ => ' \\times ',
   };
   return '$l$sym$r';

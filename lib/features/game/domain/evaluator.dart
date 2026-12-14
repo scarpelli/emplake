@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'board.dart';
+import 'compiler_check.dart';
 import 'expr.dart';
 import 'number_value.dart';
 import 'rules.dart';
@@ -231,19 +232,28 @@ class Evaluator {
 }
 
 class Verdict {
-  const Verdict({required this.result, this.left, this.right});
+  const Verdict({required this.result, this.left, this.right, this.compiler});
 
   final EvalResult result;
   final NumValue? left;
   final NumValue? right;
 
-  bool get isTrue => result.ok && left != null && right != null && left!.equals(right!);
+  final bool? compiler;
+
+  bool get sidesMatch => result.ok && left != null && right != null && left!.equals(right!);
+
+  bool get isTrue => compiler ?? sidesMatch;
 }
 
 extension BoardVerdict on Board {
   Verdict verdict(OpRules rules) {
     final result = Evaluator(rules).evaluateBoard(this);
     if (!isComplete) return Verdict(result: result);
-    return Verdict(result: result, left: result.values[blocks[0].id], right: result.values[blocks[1].id]);
+    return Verdict(
+      result: result,
+      left: result.values[blocks[0].id],
+      right: result.values[blocks[1].id],
+      compiler: CompilerCheck.judge(this, result),
+    );
   }
 }

@@ -13,6 +13,7 @@ import '../../data/models.dart';
 import '../achievements/achievements.dart';
 import '../game/application/game_controller.dart';
 import '../game/domain/level.dart';
+import '../auth/account_button.dart';
 
 class SolvedPage extends ConsumerStatefulWidget {
   const SolvedPage({super.key});
@@ -50,7 +51,14 @@ class _SolvedPageState extends ConsumerState<SolvedPage> {
             PageTitle(
               eyebrow: l.historyEyebrow,
               title: l.historyTitle,
-              trailing: BoxIconButton(icon: Icons.refresh, tooltip: l.retry, onPressed: _reload),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  BoxIconButton(icon: Icons.refresh, tooltip: l.retry, onPressed: _reload),
+                  const SizedBox(width: 8),
+                  const AccountButton(),
+                ],
+              ),
             ),
             const SizedBox(height: 16),
             Expanded(
@@ -123,7 +131,7 @@ class _SolvedPageState extends ConsumerState<SolvedPage> {
             for (final (skippedTab, label) in [(false, l.solvedCount), (true, l.skippedCount)])
               Expanded(
                 child: Padding(
-                  padding: EdgeInsets.only(right: skippedTab ? 0 : 6),
+                  padding: EdgeInsetsDirectional.only(end: skippedTab ? 0 : 6),
                   child: SelectTile(
                     selected: _showSkipped == skippedTab,
                     padding: const EdgeInsets.symmetric(vertical: 8),
@@ -141,7 +149,7 @@ class _SolvedPageState extends ConsumerState<SolvedPage> {
             children: [
               for (final level in <Level?>[null, ...Level.values])
                 Padding(
-                  padding: const EdgeInsets.only(right: 6),
+                  padding: const EdgeInsetsDirectional.only(end: 6),
                   child: SelectTile(
                     selected: _filter == level,
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -204,7 +212,12 @@ class _SolvedTileState extends State<_SolvedTile> {
     final day = DateTime(d.year, d.month, d.day);
     if (day == today) return l.today;
     if (day == today.subtract(const Duration(days: 1))) return l.yesterday;
-    return DateFormat.Md(Localizations.localeOf(context).toLanguageTag()).format(d);
+    final tag = Intl.verifiedLocale(
+      Localizations.localeOf(context).toLanguageTag(),
+      DateFormat.localeExists,
+      onFailure: (_) => 'en',
+    );
+    return DateFormat.Md(tag).format(d);
   }
 
   @override

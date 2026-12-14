@@ -13,6 +13,7 @@ import '../game/application/game_controller.dart';
 import '../game/domain/level.dart';
 import '../game/domain/solver.dart';
 import '../settings/settings_controller.dart';
+import '../auth/account_button.dart';
 
 class LevelPage extends ConsumerStatefulWidget {
   const LevelPage({super.key, required this.mode, this.number, this.level});
@@ -101,6 +102,8 @@ class _LevelPageState extends ConsumerState<LevelPage> {
                 ),
               ),
               const Spacer(),
+              const AccountButton(),
+              const SizedBox(width: 8),
               const SoundToggle(),
             ],
           ),
@@ -234,6 +237,7 @@ class _DigitsField extends StatelessWidget {
               builder: (context, value, _) => Container(
                 decoration: BoxDecoration(border: Border.all(color: error == null ? bp.ink : bp.danger)),
                 child: Row(
+                  textDirection: TextDirection.ltr,
                   children: [
                     for (var i = 0; i < 4; i++)
                       Expanded(
@@ -241,7 +245,7 @@ class _DigitsField extends StatelessWidget {
                           height: 56,
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
-                            border: i == 3 ? null : Border(right: BorderSide(color: bp.lineSoft)),
+                            border: i == 3 ? null : BorderDirectional(end: BorderSide(color: bp.lineSoft)),
                           ),
                           child: Text(
                             i < value.text.length ? value.text[i] : '·',
@@ -305,7 +309,7 @@ class _Progress extends StatelessWidget {
           child: Container(
             height: 4,
             color: color.withValues(alpha: 0.2),
-            alignment: Alignment.centerLeft,
+            alignment: AlignmentDirectional.centerStart,
             child: FractionallySizedBox(
               widthFactor: total == 0 ? 0 : (done / total).clamp(0.0, 1.0),
               child: Container(color: color),
