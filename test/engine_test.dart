@@ -22,7 +22,7 @@ void main() {
       expect(b.linksLeft, 3);
       expect(b.isComplete, isFalse);
       expect(linearText(b), '9   2   2   7');
-      expect(latexOf(b), r'9 \;\square\; 2 \;\square\; 2 \;\square\; 7');
+      expect(latexOf(b), r'9 \quad 2 \quad 2 \quad 7');
     });
 
     test('equals can be placed first and links cannot cross it', () {
@@ -67,7 +67,7 @@ void main() {
       final id = b.blocks[0].id;
       b = b.changeBinary(id, BinOp.mul).toggleParens(id);
       expect(linearText(b), '(1 × 2)   3   4');
-      expect(latexOf(b), r'\left(1 \times 2\right) \;\square\; 3 \;\square\; 4');
+      expect(latexOf(b), r'\left(1 \times 2\right) \quad 3 \quad 4');
     });
 
     test('json round trip', () {
@@ -155,7 +155,7 @@ void main() {
       var b = Board.start('2300').link(0, BinOp.add);
       b = b.applyUnary(b.blocks[0].id, UnOp.fact).link(0, BinOp.pow);
       expect(linearText(b), '((2 + 3)!)^0   0');
-      expect(latexOf(b), r'{\left(\left(2+3\right)!\right)}^{0} \;\square\; 0');
+      expect(latexOf(b), r'{\left(\left(2+3\right)!\right)}^{0} \quad 0');
     });
   });
 

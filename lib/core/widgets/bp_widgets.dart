@@ -351,6 +351,39 @@ class LanguageGrid extends ConsumerWidget {
   }
 }
 
+class LanguageButton extends StatelessWidget {
+  const LanguageButton({super.key, this.size = 44});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final bp = context.bp;
+    final code = Localizations.localeOf(context).languageCode;
+    final name = LanguageFlag.nativeName(code);
+    return Semantics(
+      button: true,
+      label: '${context.l10n.languageSection}: $name',
+      excludeSemantics: true,
+      child: Tooltip(
+        message: name,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: () => showLanguagePicker(context),
+            child: Container(
+              width: size,
+              height: size,
+              decoration: BoxDecoration(border: Border.all(color: bp.line)),
+              alignment: Alignment.center,
+              child: LanguageFlag(code, width: size * 0.55, height: size * 0.39),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class LanguagePicker extends StatelessWidget {
   const LanguagePicker({super.key, this.expanded = false});
 

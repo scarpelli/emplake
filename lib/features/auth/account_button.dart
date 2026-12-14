@@ -3,13 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/l10n_helpers.dart';
 import '../../core/theme/blueprint.dart';
+import '../../core/widgets/bp_widgets.dart';
 import '../../data/firestore_repository.dart';
 import '../avatar/avatar_page.dart';
 import '../avatar/robot_avatar.dart';
 import '../settings/settings_page.dart';
 import 'guest.dart';
 
-enum _AccountAction { profile, create, signOut }
+enum _AccountAction { profile, language, create, signOut }
 
 class AccountButton extends ConsumerWidget {
   const AccountButton({super.key, this.size = 44});
@@ -26,6 +27,7 @@ class AccountButton extends ConsumerWidget {
     final isGoogle = user.providerData.any((p) => p.providerId == 'google.com');
     final name = guest ? l.guest : (user.displayName?.isNotEmpty == true ? user.displayName! : l.player);
     final email = user.email ?? '';
+    final lang = Localizations.localeOf(context).languageCode;
     final detail = guest
         ? l.guestSubtitle
         : [if (email.isNotEmpty) email, isGoogle ? l.providerGoogle : l.providerEmail].join(' · ');
@@ -42,6 +44,7 @@ class AccountButton extends ConsumerWidget {
       color: bp.panel,
       onSelected: (a) => switch (a) {
         _AccountAction.profile => openPlayerSettings(context, ref),
+        _AccountAction.language => showLanguagePicker(context),
         _AccountAction.create => showLinkAccountDialog(context),
         _AccountAction.signOut => signOutFlow(context, ref),
       },
@@ -70,6 +73,16 @@ class AccountButton extends ConsumerWidget {
         ),
         const PopupMenuDivider(),
         item(_AccountAction.profile, Icons.person_outline, l.accountProfile),
+        PopupMenuItem(
+          value: _AccountAction.language,
+          child: Row(
+            children: [
+              LanguageFlag(lang, width: 20, height: 14),
+              const SizedBox(width: 12),
+              Text(LanguageFlag.nativeName(lang)),
+            ],
+          ),
+        ),
         if (guest) item(_AccountAction.create, Icons.person_add_alt, l.guestCreateAccount),
         item(_AccountAction.signOut, Icons.logout, l.signOut),
       ],

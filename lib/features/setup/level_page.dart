@@ -102,6 +102,8 @@ class _LevelPageState extends ConsumerState<LevelPage> {
                 ),
               ),
               const Spacer(),
+              const LanguageButton(),
+              const SizedBox(width: 8),
               const AccountButton(),
               const SizedBox(width: 8),
               const SoundToggle(),

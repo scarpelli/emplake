@@ -56,6 +56,8 @@ class _SolvedPageState extends ConsumerState<SolvedPage> {
                 children: [
                   BoxIconButton(icon: Icons.refresh, tooltip: l.retry, onPressed: _reload),
                   const SizedBox(width: 8),
+                  const LanguageButton(),
+                  const SizedBox(width: 8),
                   const AccountButton(),
                 ],
               ),

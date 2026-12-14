@@ -126,7 +126,7 @@ void _wrapIf(bool wrap, Node child, List<FormulaToken> out) {
 String latexOf(Board board) {
   final b = StringBuffer();
   for (var i = 0; i < board.blocks.length; i++) {
-    if (i > 0) b.write(i - 1 == board.eqGap ? ' = ' : ' \\;\\square\\; ');
+    if (i > 0) b.write(i - 1 == board.eqGap ? ' = ' : ' \\quad ');
     b.write(latexNode(board.blocks[i]));
   }
   return b.toString();

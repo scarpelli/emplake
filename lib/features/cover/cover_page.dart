@@ -67,7 +67,10 @@ class _CoverPageState extends ConsumerState<CoverPage> {
                   padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
                   child: Column(
                     children: [
-                      const Row(mainAxisAlignment: MainAxisAlignment.end, children: [SoundToggle()]),
+                      const Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [LanguageButton(), SizedBox(width: 8), SoundToggle()],
+                      ),
                       Expanded(
                         child: LayoutBuilder(
                           builder: (context, box) => SingleChildScrollView(

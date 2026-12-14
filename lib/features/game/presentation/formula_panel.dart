@@ -34,7 +34,7 @@ class _FormulaPanelState extends State<FormulaPanel> {
     final bp = context.bp;
     final l = context.l10n;
     final t = Theme.of(context).textTheme;
-    final size = widget.compact ? 20.0 : (widget.large ? 34.0 : 28.0);
+    final size = widget.compact ? 17.0 : (widget.large ? 22.0 : 19.0);
     final math = Math.tex(
       widget.latex,
       mathStyle: MathStyle.display,

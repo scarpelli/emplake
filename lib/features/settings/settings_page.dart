@@ -108,6 +108,8 @@ class SettingsPage extends ConsumerWidget {
                       },
                     ),
                     const SizedBox(width: 8),
+                    const LanguageButton(),
+                    const SizedBox(width: 8),
                     const AccountButton(),
                   ],
                 ),

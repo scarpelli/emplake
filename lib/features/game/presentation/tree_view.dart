@@ -13,7 +13,7 @@ import '../domain/number_value.dart';
 
 const equalsNodeId = -1;
 
-enum TreeNodeKind { leaf, op, equals, gap }
+enum TreeNodeKind { leaf, op, equals }
 
 class PlacedNode {
   const PlacedNode({
@@ -44,8 +44,6 @@ class TreeLayout {
 
   final Map<int, PlacedNode> nodes;
   final int rows;
-
-  static int gapId(int gap) => -100 - gap;
 
   factory TreeLayout.of(Board board) {
     final nodes = <int, PlacedNode>{};
@@ -108,20 +106,6 @@ class TreeLayout {
       rootX.add(place(b).$1);
     }
 
-    var leafCount = 0;
-    for (var g = 0; g < board.blocks.length - 1; g++) {
-      leafCount += board.blocks[g].descendants.whereType<Leaf>().length;
-      if (g == board.eqGap) continue;
-      nodes[gapId(g)] = PlacedNode(
-        id: gapId(g),
-        kind: TreeNodeKind.gap,
-        label: '',
-        x: leafCount.toDouble(),
-        row: 0,
-        digitGap: leafCount - 1,
-      );
-    }
-
     var rows = maxRow;
     final eq = board.eqGap;
     if (eq != null) {
@@ -146,7 +130,6 @@ class TreeView extends StatefulWidget {
     super.key,
     required this.state,
     this.onTapNode,
-    this.onTapGap,
     this.showValues = true,
     this.hintGaps = const {},
     this.geometry,
@@ -155,7 +138,6 @@ class TreeView extends StatefulWidget {
 
   final GameState state;
   final ValueChanged<int>? onTapNode;
-  final ValueChanged<int>? onTapGap;
 
   final bool showValues;
 
@@ -401,8 +383,6 @@ class _TreeViewState extends State<TreeView> with SingleTickerProviderStateMixin
       error: error,
       onTap: () {
         switch (n.kind) {
-          case TreeNodeKind.gap:
-            widget.onTapGap?.call(-100 - n.id);
           case TreeNodeKind.equals:
             break;
           case TreeNodeKind.leaf || TreeNodeKind.op:
@@ -623,7 +603,6 @@ class _NodeChip extends StatelessWidget {
   }
 
   static Size halfSize(BuildContext context, PlacedNode n) => switch (n.kind) {
-    TreeNodeKind.gap => const Size(11, 11),
     TreeNodeKind.leaf => Size(
       n.label.length > 1
           ? math.max(38, _textWidth(context, n.label, Theme.of(context).textTheme.titleMedium) + 12 + 2.8) / 2
@@ -686,31 +665,19 @@ class _NodeChip extends StatelessWidget {
             ),
           ),
         );
-      case TreeNodeKind.gap:
-        shape = CustomPaint(
-          painter: _DashedBoxPainter(
-            lit || destination ? bp.accent : bp.muted,
-            filled: lit ? bp.accent : (destination ? bp.accent.withValues(alpha: 0.18) : null),
-          ),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 120),
-            width: hover ? 30 : 22,
-            height: hover ? 30 : 22,
-          ),
-        );
     }
 
     return Semantics(
       button: true,
       selected: selected,
-      label: node.kind == TreeNodeKind.gap ? context.l10n.gapLabel(-100 - node.id + 1) : node.label,
+      label: node.label,
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
           child: Padding(
-            padding: EdgeInsets.all(node.kind == TreeNodeKind.gap ? 11 : 6),
+            padding: const EdgeInsets.all(6),
             child: Transform.scale(
               scale: scale,
               child: hint ? _HintPulse(child: shape) : shape,
@@ -720,31 +687,6 @@ class _NodeChip extends StatelessWidget {
       ),
     );
   }
-}
-
-class _DashedBoxPainter extends CustomPainter {
-  _DashedBoxPainter(this.color, {this.filled});
-  final Color color;
-  final Color? filled;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final r = Offset.zero & size;
-    if (filled != null) canvas.drawRect(r, Paint()..color = filled!);
-    final p = Paint()
-      ..color = color
-      ..strokeWidth = 1.2
-      ..style = PaintingStyle.stroke;
-    final path = Path()..addRect(r);
-    for (final m in path.computeMetrics()) {
-      for (double d = 0; d < m.length; d += 6) {
-        canvas.drawPath(m.extractPath(d, math.min(d + 3, m.length)), p);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_DashedBoxPainter old) => old.color != color || old.filled != filled;
 }
 
 class PausedVeil extends StatelessWidget {

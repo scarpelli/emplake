@@ -83,6 +83,8 @@ class ModeHeader extends StatelessWidget {
               ),
               ?trailing,
               const SizedBox(width: 12),
+              const LanguageButton(),
+              const SizedBox(width: 8),
               const AccountButton(),
               const SizedBox(width: 8),
               const SoundToggle(),

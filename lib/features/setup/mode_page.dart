@@ -142,6 +142,8 @@ class _ModePageState extends ConsumerState<ModePage> {
                       ),
                     ),
                   ),
+                  const LanguageButton(),
+                  const SizedBox(width: 8),
                   const AccountButton(),
                   const SizedBox(width: 8),
                   const SoundToggle(),

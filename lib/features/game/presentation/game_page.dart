@@ -1129,6 +1129,8 @@ class _DesktopHeader extends ConsumerWidget {
         const SizedBox(width: 12),
         const LiveValuesToggle(),
         const SizedBox(width: 8),
+        const LanguageButton(),
+        const SizedBox(width: 8),
         const AccountButton(),
         const SizedBox(width: 8),
         const SoundToggle(),
